@@ -62,6 +62,8 @@ jobs:
         run: |
           TAG="${{ steps.build.outputs.tag }}"
           tar czf release/site_data.tar.gz site_data
+          # the whole website in one zip, to view privately: unzip, then `python -m http.server -d site`
+          rm -rf site && cp -r docs site && rm -rf site/data && cp -r site_data site/data && zip -qr release/site.zip site && rm -rf site
           NOTES="Automatic build from WorldPop. Versions: $(python -c "import json;m=json.load(open('data/manifest.json'))['manifest'];print(m['population'].get('100m',{}).get('alias'), '|', m['futurepop'].get('version'), '|', (m.get('age') or {}).get('alias'))")"
           gh release create "$TAG" release/* --title "Kosovo population data $TAG" --notes "$NOTES"
           git config user.name "github-actions[bot]"
@@ -81,12 +83,16 @@ jobs:
           rm -rf _site && cp -r docs _site && rm -rf _site/data && cp -r site_data _site/data
           du -sh _site
 
+      # The site is only published on GitHub Pages when you decide to:
+      # Settings -> Secrets and variables -> Actions -> Variables -> PUBLISH_SITE = true
       - uses: actions/upload-pages-artifact@v3
+        if: vars.PUBLISH_SITE == 'true'
         with:
           path: _site
 
   deploy:
     needs: build
+    if: vars.PUBLISH_SITE == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
