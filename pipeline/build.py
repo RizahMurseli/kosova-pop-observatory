@@ -84,6 +84,90 @@ def fetch(url: str, dest_dir: Path) -> Path:
     raise RuntimeError(f"download failed: {url}")
 
 
+
+# --------------------------------------------------------------------------- remote reading
+# Like a database "view": read only the Kosovo window straight from WorldPop's server
+# with HTTP range requests (GDAL /vsicurl/), and download the whole file only if that fails.
+os.environ.setdefault("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR")
+os.environ.setdefault("CPL_VSIL_CURL_ALLOWED_EXTENSIONS", ".tif,.tiff,.zip")
+os.environ.setdefault("GDAL_HTTP_MAX_RETRY", "5")
+os.environ.setdefault("GDAL_HTTP_RETRY_DELAY", "3")
+os.environ.setdefault("VSI_CACHE", "TRUE")
+REMOTE_STATS = {"remote": 0, "downloaded": 0}
+
+
+def read_any(url: str, sub: str, bounds):
+    """Kosovo window of a raster: remote range read first, full download as fallback."""
+    if url.startswith("http"):
+        try:
+            out = read_clip(f"/vsicurl/{url}", bounds)
+            REMOTE_STATS["remote"] += 1
+            return out
+        except Exception as e:  # noqa: BLE001
+            log(f"  remote read failed, downloading instead: {Path(url).name} ({e})")
+    REMOTE_STATS["downloaded"] += 1
+    return read_clip(str(fetch(url, RAW / sub)), bounds)
+
+
+class HTTPRangeFile(io.RawIOBase):
+    """Seekable read-only file over HTTP Range requests, so zipfile can read the
+    central directory of a remote ZIP without downloading it."""
+
+    def __init__(self, url):
+        self.url, self.pos = url, 0
+        r = sources.SESSION.head(url, allow_redirects=True, timeout=60)
+        r.raise_for_status()
+        self.size = int(r.headers["Content-Length"])
+        if r.headers.get("Accept-Ranges", "").lower() != "bytes":
+            probe = sources.SESSION.get(url, headers={"Range": "bytes=0-0"}, timeout=60)
+            if probe.status_code != 206:
+                raise OSError("server does not support range requests")
+
+    def seekable(self):
+        return True
+
+    def readable(self):
+        return True
+
+    def tell(self):
+        return self.pos
+
+    def seek(self, off, whence=0):
+        self.pos = off if whence == 0 else self.pos + off if whence == 1 else self.size + off
+        return self.pos
+
+    def read(self, n=-1):
+        if n is None or n < 0:
+            n = self.size - self.pos
+        if n == 0 or self.pos >= self.size:
+            return b""
+        end = min(self.size, self.pos + n) - 1
+        r = sources.SESSION.get(self.url, headers={"Range": f"bytes={self.pos}-{end}"}, timeout=120)
+        r.raise_for_status()
+        self.pos += len(r.content)
+        return r.content
+
+    def readinto(self, b):
+        d = self.read(len(b))
+        b[: len(d)] = d
+        return len(d)
+
+
+def remote_zip_members(url: str):
+    """[(name, gdal_path)] if the rasters in a remote ZIP can be read in place, else None.
+    In-place reading is efficient only for members stored without ZIP compression
+    (GeoTIFFs are already compressed internally, so archives often store them)."""
+    try:
+        with zipfile.ZipFile(io.BufferedReader(HTTPRangeFile(url), 1 << 16)) as z:
+            infos = [i for i in z.infolist() if i.filename.lower().endswith(".tif")]
+        if infos and all(i.compress_type == zipfile.ZIP_STORED for i in infos):
+            return [(i.filename, f"/vsizip//vsicurl/{url}/{i.filename}") for i in infos]
+        log(f"  {Path(url).name}: rasters are ZIP-compressed, remote reading would not save data")
+    except Exception as e:  # noqa: BLE001
+        log(f"  remote ZIP listing failed ({e})")
+    return None
+
+
 def kosovo():
     m = gpd.read_file(ROOT / "boundaries" / "kosovo_municipalities.geojson")
     r = gpd.read_file(ROOT / "boundaries" / "kosovo_regions.geojson")
@@ -261,7 +345,7 @@ class Builder:
         img_meta = {}
         tif_dir = REL / "tmp_g2_100m"
         for y in sorted(files, key=int):
-            arr, tr, crs = read_clip(str(fetch(files[y], RAW / "g2_100m")), self.bounds)
+            arr, tr, crs = read_any(files[y], "g2_100m", self.bounds)
             if zones is None:
                 zones = Zones(self.muni, tr, arr.shape, 1)
                 area = cell_area_km2(tr, arr.shape)
@@ -310,7 +394,7 @@ class Builder:
         frames = []
         tif_dir = REL / "tmp_g2_1km"
         for y in sorted(files, key=int):
-            arr, tr, crs = read_clip(str(fetch(files[y], RAW / "g2_1km")), self.bounds)
+            arr, tr, crs = read_any(files[y], "g2_1km", self.bounds)
             if zones is None:
                 zones = Zones(self.muni, tr, arr.shape, 10)
             write_grid_json(arr, tr, zones, SITE / "grid" / f"g2_{y}.json")
@@ -325,14 +409,22 @@ class Builder:
         fp = self.man.get("futurepop") or {}
         for ssp, url in (fp.get("files") or {}).items():
             log(f"FuturePop {ssp}: {url}")
-            local = fetch(url, RAW / "futurepop")
-            members = []
-            if str(local).lower().endswith(".zip"):
-                with zipfile.ZipFile(local) as z:
-                    members = [n for n in z.namelist() if n.lower().endswith(".tif")]
-                paths = [(n, f"/vsizip/{local}/{n}") for n in members]
+            local = None
+            paths = remote_zip_members(url) if url.startswith("http") and url.lower().endswith(".zip") else None
+            if paths is None and url.startswith("http") and url.lower().endswith(".tif"):
+                paths = [(Path(url).name, f"/vsicurl/{url}")]
+            if paths:
+                log(f"  reading {len(paths)} rasters in place on the WorldPop server")
+                REMOTE_STATS["remote"] += len(paths)
             else:
-                paths = [(local.name, str(local))]
+                local = fetch(url, RAW / "futurepop")
+                REMOTE_STATS["downloaded"] += 1
+                if str(local).lower().endswith(".zip"):
+                    with zipfile.ZipFile(local) as z:
+                        members = [n for n in z.namelist() if n.lower().endswith(".tif")]
+                    paths = [(n, f"/vsizip/{local}/{n}") for n in members]
+                else:
+                    paths = [(local.name, str(local))]
             vals, zones, frames = {}, None, []
             key = ssp.lower()
             tif_dir = REL / f"tmp_{key}"
@@ -355,7 +447,7 @@ class Builder:
                 self.grids[key].sort()
                 self.zip_dir(tif_dir, f"kosovo_futurepop_{key}_1km_geotiff.zip",
                              f"GeoTIFF 1 km, FuturePop {ssp} {fp.get('version')}")
-            if url.startswith("http"):
+            if local is not None and url.startswith("http"):
                 local.unlink(missing_ok=True)   # global zips are big; keep the runner disk free
 
     # ---- Age & sex
@@ -372,17 +464,19 @@ class Builder:
                "municipalities": {}, "regions": {}, "national": {}}
 
         def one(u):
-            return u, fetch(u, RAW / "age")
+            mm = re.search(r"_([fm])_(\d{2})_\d{4}_", Path(u).name)
+            if not mm or mm.group(2) not in AGE_GROUPS:
+                return u, None, None
+            return u, mm, read_any(u, "age", self.bounds)
 
         for y in years:
             with cf.ThreadPoolExecutor(8) as ex:
-                got = dict(ex.map(one, files[y]))
+                got = list(ex.map(one, files[y]))
             per = {m: {"m": [0.0] * len(AGE_GROUPS), "f": [0.0] * len(AGE_GROUPS)} for m in self.muni["id"]}
-            for u, p in got.items():
-                mm = re.search(r"_([fm])_(\d{2})_\d{4}_", Path(u).name)
-                if not mm or mm.group(2) not in AGE_GROUPS:
+            for u, mm, res in got:
+                if res is None:
                     continue
-                arr, tr, _ = read_clip(str(p), self.bounds)
+                arr, tr, _ = res
                 zk = (arr.shape, tr.c, tr.f)
                 if zk not in zones_cache:
                     zones_cache[zk] = Zones(self.muni, tr, arr.shape, factor)
@@ -402,8 +496,7 @@ class Builder:
                 out["regions"].setdefault(rid, {})[y] = {s: [round(v) for v in r[s]] for s in "mf"}
             out["national"][y] = {s: [round(v) for v in nat[s]] for s in "mf"}
             if os.environ.get("CI"):
-                for p in got.values():
-                    Path(p).unlink(missing_ok=True)
+                shutil.rmtree(RAW / "age", ignore_errors=True)
         self.stats["age"] = out
 
     # ---- Settlement layer from WorldPop (if published for Kosovo)
@@ -416,7 +509,7 @@ class Builder:
         vals, zones, area = {}, None, None
         for y in sorted(files, key=int):
             try:
-                arr, tr, _ = read_clip(str(fetch(files[y], RAW / "settlement")), self.bounds)
+                arr, tr, _ = read_any(files[y], "settlement", self.bounds)
             except Exception as e:  # noqa: BLE001
                 log(f"  skip {y}: {e}")
                 continue
@@ -543,7 +636,7 @@ def main():
     if gh_out:
         with open(gh_out, "a") as f:
             f.write(f"tag={tag}\n")
-    log("done:", tag)
+    log(f"done: {tag} · rasters read in place on WorldPop: {REMOTE_STATS['remote']}, downloaded: {REMOTE_STATS['downloaded']}")
 
 
 if __name__ == "__main__":

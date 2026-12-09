@@ -30,7 +30,7 @@ Uebsajt i hapur që mbledh të gjitha të dhënat e popullsisë së **WorldPop**
 `.github/workflows/update.yml` niset çdo të hënë dhe bën këto hapa:
 
 1. Pyet API-në e WorldPop (`hub.worldpop.org/rest/data`) dhe dosjen e FuturePop për versionin më të ri (p.sh. `G2_CN_POP_R26A_100m`, `SSPs_1km_v1_0`).
-2. Nëse ka ndryshuar diçka nga `data/manifest.json`, i shkarkon të dhënat, i pret për Kosovën, i përmbledh sipas komunave dhe rajoneve, i vizaton hartat dhe animacionet.
+2. Nëse ka ndryshuar diçka nga `data/manifest.json`, lexon **vetëm dritaren e Kosovës drejtpërdrejt nga serveri i WorldPop** (si një "view" në SQL, me HTTP range requests). Skedarin e plotë e shkarkon vetëm kur leximi në distancë nuk është i mundur. Pastaj i pret për Kosovën, i përmbledh sipas komunave dhe rajoneve, i vizaton hartat dhe animacionet.
 3. Publikon një **GitHub Release** `data-YYYYMMDD-HHMM` me të gjitha skedarët dhe ripublikon faqen.
 
 Për ta nisur me dorë, shkoni te **Actions → Update data & publish site → Run workflow**. Për ta rindërtuar gjithçka, zgjidhni `force`.
