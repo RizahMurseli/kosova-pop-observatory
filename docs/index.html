@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kosova Pop Observatory · Popullsia e Kosovës 2015–2100</title>
+<meta name="description" content="Të dhënat e WorldPop dhe FuturePop për Kosovën: harta, grafikë, tabela, animacione dhe eksport. Përditësohen automatikisht.">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23244a8f'/><circle cx='11' cy='13' r='4' fill='%23fde725'/><circle cx='21' cy='19' r='5' fill='%2335b779'/></svg>">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1 data-i18n="title">Popullsia e Kosovës</h1>
+    <p class="sub" data-i18n="subtitle">WorldPop · FuturePop · 2015–2100 · 38 komuna · 7 rajone</p>
+  </div>
+  <div class="lang">
+    <button data-lang="sq" class="on">SQ</button><button data-lang="en">EN</button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="overview" class="on" data-i18n="t_overview">Përmbledhje</button>
+  <button data-tab="map" data-i18n="t_map">Harta</button>
+  <button data-tab="anim" data-i18n="t_anim">Animacion</button>
+  <button data-tab="charts" data-i18n="t_charts">Grafikë</button>
+  <button data-tab="tables" data-i18n="t_tables">Tabela</button>
+  <button data-tab="analysis" data-i18n="t_analysis">Analiza</button>
+  <button data-tab="downloads" data-i18n="t_downloads">Shkarko</button>
+  <button data-tab="about" data-i18n="t_about">Rreth</button>
+</nav>
+
+<div id="status" class="status"></div>
+
+<main>
+<!-- ============ OVERVIEW ============ -->
+<section id="overview" class="tab on">
+  <div class="kpis" id="kpis"></div>
+  <div class="card">
+    <div class="card-h"><h2 data-i18n="nat_trend">Popullsia e Kosovës, 2015–2100</h2>
+      <div class="actions"><button class="btn sm" data-export-chart="chNat">PNG</button><button class="btn sm" data-export-csv="nat">CSV</button></div></div>
+    <div class="chart tall"><canvas id="chNat"></canvas></div>
+    <p class="note" data-i18n="nat_note">Global2 (2015–2030) është vlerësimi aktual i WorldPop; FuturePop SSP1–5 (2025–2100) janë skenarë të ardhshëm të harmonizuar me Global2.</p>
+  </div>
+  <div class="card">
+    <h2 data-i18n="ssp_expl_h">Çfarë janë skenarët SSP?</h2>
+    <div class="ssp-grid" id="sspExplain"></div>
+  </div>
+</section>
+
+<!-- ============ MAP ============ -->
+<section id="map" class="tab">
+  <div class="controls">
+    <label><span data-i18n="layer">Shtresa</span>
+      <select id="mLayer">
+        <option value="muni" data-i18n="l_muni">Komunat</option>
+        <option value="region" data-i18n="l_region">Rajonet</option>
+        <option value="grid" data-i18n="l_grid">Rrjetë 1 km</option>
+        <option value="r100" data-i18n="l_r100">Raster 100 m</option>
+      </select></label>
+    <label><span data-i18n="series">Seria</span><select id="mSeries"></select></label>
+    <label><span data-i18n="metric">Treguesi</span>
+      <select id="mMetric">
+        <option value="pop" data-i18n="m_pop">Popullsia</option>
+        <option value="dens" data-i18n="m_dens">Dendësia (banorë/km²)</option>
+        <option value="chg" data-i18n="m_chg">Ndryshimi % nga viti bazë</option>
+        <option value="chgabs" data-i18n="m_chgabs">Ndryshimi absolut</option>
+        <option value="old" data-i18n="m_old">Mosha 65+ (%)</option>
+        <option value="young" data-i18n="m_young">Mosha 0–14 (%)</option>
+        <option value="dep" data-i18n="m_dep">Raporti i varësisë</option>
+        <option value="sexr" data-i18n="m_sexr">Meshkuj për 100 femra</option>
+      </select></label>
+    <label class="grow"><span><span data-i18n="year">Viti</span>: <b id="mYearLbl"></b></span><input type="range" id="mYear"></label>
+    <label id="mBaseWrap"><span data-i18n="base_year">Viti bazë</span><select id="mBase"></select></label>
+  </div>
+  <div class="mapwrap"><div id="leaf"></div><div class="legend" id="mLegend"></div><div class="hover" id="mHover"></div></div>
+  <div class="actions row">
+    <button class="btn" id="mExportPng" data-i18n="exp_png_map">Eksporto hartën (PNG)</button>
+    <button class="btn" id="mExportGeo" data-i18n="exp_geojson">GeoJSON</button>
+    <button class="btn" id="mExportCsv">CSV</button>
+    <select id="mExportSize"><option value="1600">1600 px</option><option value="2400">2400 px</option><option value="3600">3600 px (print)</option></select>
+  </div>
+  <p class="note" data-i18n="map_note">Klikoni një komunë për detaje. Rrjeta 1 km tregon vlerën e qelizës kur e prekni.</p>
+</section>
+
+<!-- ============ ANIMATION ============ -->
+<section id="anim" class="tab">
+  <div class="controls">
+    <label><span data-i18n="series">Seria</span><select id="aSeries"></select></label>
+    <label><span data-i18n="anim_mode">Pamja</span>
+      <select id="aMode"><option value="grid" data-i18n="a_grid">Rrjetë 1 km</option><option value="muni" data-i18n="a_muni">Komunat (ndryshimi %)</option></select></label>
+    <label><span data-i18n="speed">Shpejtësia</span><select id="aSpeed"><option value="1200">0.8×</option><option value="700" selected>1×</option><option value="350">2×</option></select></label>
+  </div>
+  <div class="animbox"><canvas id="aCanvas" width="900" height="900"></canvas></div>
+  <div class="actions row">
+    <button class="btn primary" id="aPlay" data-i18n="play">▶ Luaj</button>
+    <input type="range" id="aYear" class="grow">
+    <button class="btn" id="aRec" data-i18n="record">⏺ Regjistro video (WebM)</button>
+    <button class="btn" id="aFrame" data-i18n="frame_png">Kuadri (PNG)</button>
+  </div>
+  <div id="aGifs" class="gifs"></div>
+</section>
+
+<!-- ============ CHARTS ============ -->
+<section id="charts" class="tab">
+  <div class="card">
+    <div class="card-h"><h2 data-i18n="c_units">Trendi sipas komunës / rajonit</h2>
+      <div class="actions"><button class="btn sm" data-export-chart="chUnits">PNG</button><button class="btn sm" data-export-csv="units">CSV</button></div></div>
+    <div class="controls">
+      <label><span data-i18n="series">Seria</span><select id="cSeries"></select></label>
+      <label class="grow"><span data-i18n="units">Njësitë</span><select id="cUnits" multiple size="5"></select></label>
+      <label><span data-i18n="scale">Shkalla</span><select id="cIndex"><option value="abs" data-i18n="abs">Absolute</option><option value="idx" data-i18n="idx">Indeks (viti i parë = 100)</option></select></label>
+    </div>
+    <div class="chart tall"><canvas id="chUnits"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2 data-i18n="c_rank">Renditja e komunave</h2>
+      <div class="actions"><button class="btn sm" data-export-chart="chRank">PNG</button><button class="btn sm" data-export-csv="rank">CSV</button></div></div>
+    <div class="controls">
+      <label><span data-i18n="series">Seria</span><select id="rSeries"></select></label>
+      <label><span data-i18n="year">Viti</span><select id="rYear"></select></label>
+      <label><span data-i18n="metric">Treguesi</span><select id="rMetric">
+        <option value="pop" data-i18n="m_pop">Popullsia</option><option value="dens" data-i18n="m_dens">Dendësia</option>
+        <option value="chg" data-i18n="m_chg">Ndryshimi %</option></select></label>
+    </div>
+    <div class="chart xtall"><canvas id="chRank"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2 data-i18n="c_pyr">Piramida e moshës</h2>
+      <div class="actions"><button class="btn sm" data-export-chart="chPyr">PNG</button><button class="btn sm" data-export-csv="pyr">CSV</button></div></div>
+    <div class="controls">
+      <label><span data-i18n="unit">Njësia</span><select id="pUnit"></select></label>
+      <label><span data-i18n="year">Viti</span><select id="pYear"></select></label>
+      <label><span data-i18n="compare">Krahaso me</span><select id="pYear2"></select></label>
+    </div>
+    <div class="chart xtall"><canvas id="chPyr"></canvas></div>
+    <p class="note" id="pNone" hidden data-i18n="no_age">Të dhënat e moshës ende nuk janë ngarkuar.</p>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2 data-i18n="c_aging">Treguesit e moshës</h2>
+      <div class="actions"><button class="btn sm" data-export-chart="chAging">PNG</button></div></div>
+    <div class="controls"><label><span data-i18n="unit">Njësia</span><select id="gUnit"></select></label></div>
+    <div class="chart"><canvas id="chAging"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2 data-i18n="c_settle">Sipërfaqja e banuar dhe dendësia</h2>
+      <div class="actions"><button class="btn sm" data-export-chart="chSettle">PNG</button><button class="btn sm" data-export-csv="settle">CSV</button></div></div>
+    <div class="controls"><label><span data-i18n="year">Viti</span><select id="sYear"></select></label></div>
+    <div class="chart tall"><canvas id="chSettle"></canvas></div>
+    <p class="note" data-i18n="settle_note">Sipërfaqja e banuar = qelizat 100 m me banorë sipas modelit të WorldPop (i kufizuar në vendbanime).</p>
+  </div>
+</section>
+
+<!-- ============ TABLES ============ -->
+<section id="tables" class="tab">
+  <div class="controls">
+    <label><span data-i18n="level">Niveli</span><select id="tLevel">
+      <option value="municipalities" data-i18n="l_muni">Komunat</option><option value="regions" data-i18n="l_region">Rajonet</option></select></label>
+    <label><span data-i18n="series">Seria</span><select id="tSeries"></select></label>
+    <label><span data-i18n="from">Nga</span><select id="tFrom"></select></label>
+    <label><span data-i18n="to">Deri</span><select id="tTo"></select></label>
+    <label class="grow"><span data-i18n="search">Kërko</span><input id="tSearch" type="search"></label>
+  </div>
+  <div class="actions row"><button class="btn" id="tCsv">CSV</button><button class="btn" id="tCopy" data-i18n="copy">Kopjo</button><label class="chk"><input type="checkbox" id="tAll"> <span data-i18n="all_years">Të gjitha vitet</span></label></div>
+  <div class="tablewrap"><table id="tbl"></table></div>
+</section>
+
+<!-- ============ ANALYSIS ============ -->
+<section id="analysis" class="tab">
+  <div class="card">
+    <div class="card-h"><h2 data-i18n="an_ssp">Krahasimi i skenarëve</h2><div class="actions"><button class="btn sm" data-export-csv="sspcmp">CSV</button></div></div>
+    <div class="controls"><label><span data-i18n="unit">Njësia</span><select id="anUnit"></select></label></div>
+    <div class="tablewrap"><table id="anSsp"></table></div>
+    <div class="chart"><canvas id="chFan"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2 data-i18n="an_hot">Zonat e rritjes dhe rënies (rrjetë 1 km)</h2><div class="actions"><button class="btn sm" data-export-csv="hot">CSV</button><button class="btn sm" id="hotPng">PNG</button></div></div>
+    <div class="controls">
+      <label><span data-i18n="series">Seria</span><select id="hSeries"></select></label>
+      <label><span data-i18n="from">Nga</span><select id="hFrom"></select></label>
+      <label><span data-i18n="to">Deri</span><select id="hTo"></select></label>
+    </div>
+    <div class="split">
+      <canvas id="hCanvas" width="700" height="700"></canvas>
+      <div class="tablewrap short"><table id="hTable"></table></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2 data-i18n="an_conc">Përqendrimi i popullsisë</h2><div class="actions"><button class="btn sm" data-export-chart="chConc">PNG</button></div></div>
+    <div class="controls"><label><span data-i18n="series">Seria</span><select id="kSeries"></select></label></div>
+    <div class="chart"><canvas id="chConc"></canvas></div>
+    <p class="note" data-i18n="conc_note">Sa përqind e popullsisë jeton në X% më të dendur të territorit (qelizat 1 km). Lakorja më e lartë = përqendrim më i madh urban.</p>
+  </div>
+</section>
+
+<!-- ============ DOWNLOADS ============ -->
+<section id="downloads" class="tab">
+  <div class="card"><h2 data-i18n="dl_release">Paketa e plotë e të dhënave (GitHub Release)</h2><div id="dlList"></div></div>
+  <div class="card"><h2 data-i18n="dl_web">Skedarët e uebsajtit (API e thjeshtë)</h2>
+    <ul class="links">
+      <li><a href="data/stats.json">stats.json</a> – <span data-i18n="dl_stats">të gjitha tabelat (seri × njësi × vit, mosha, sipërfaqja)</span></li>
+      <li><a href="data/catalog.json">catalog.json</a> – <span data-i18n="dl_catalog">versionet dhe burimet e përdorura</span></li>
+      <li><a href="data/municipalities.geojson">municipalities.geojson</a>, <a href="data/regions.geojson">regions.geojson</a></li>
+      <li><code>data/grid/&lt;seria&gt;_&lt;viti&gt;.json</code> – <span data-i18n="dl_grid">rrjetë 1 km (w, h, west, north, dx, dy, values)</span></li>
+    </ul></div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section id="about" class="tab"><div class="card prose" id="aboutBody"></div></section>
+</main>
+
+<footer><span id="foot"></span></footer>
+
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/chart.umd.min.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
