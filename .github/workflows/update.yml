@@ -83,16 +83,16 @@ jobs:
           rm -rf _site && cp -r docs _site && rm -rf _site/data && cp -r site_data _site/data
           du -sh _site
 
-      # The site is only published on GitHub Pages when you decide to:
-      # Settings -> Secrets and variables -> Actions -> Variables -> PUBLISH_SITE = true
+      # The site is published on GitHub Pages. To make it private again, set:
+      # Settings -> Secrets and variables -> Actions -> Variables -> PUBLISH_SITE = false
       - uses: actions/upload-pages-artifact@v3
-        if: vars.PUBLISH_SITE == 'true'
+        if: vars.PUBLISH_SITE != 'false'
         with:
           path: _site
 
   deploy:
     needs: build
-    if: vars.PUBLISH_SITE == 'true'
+    if: vars.PUBLISH_SITE != 'false'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

@@ -4,7 +4,7 @@
 
 Uebsajt i hapur që mbledh të gjitha të dhënat e popullsisë së **WorldPop** dhe **FuturePop** për Kosovën dhe **përditësohet vetë** sapo WorldPop publikon versione të reja.
 
-**Faqja është private si parazgjedhje.** Çdo përditësim krijon një Release me `site.zip` (uebsajti i plotë). Për ta parë vetëm ju: shkarkojeni, hapeni dhe nisni `python -m http.server -d site`, pastaj hapni http://localhost:8000. Për ta publikuar në GitHub Pages kur të vendosni: **Settings → Pages → Source: GitHub Actions** dhe **Settings → Secrets and variables → Actions → Variables → `PUBLISH_SITE` = `true`**.
+**Faqja:** https://rizahmurseli.github.io/kosova-pop-observatory/ (publikohet me çdo përditësim; për ta bërë private: variabla `PUBLISH_SITE` = `false`). Çdo Release përmban edhe `site.zip` me uebsajtin e plotë.
 
 ## Çka përmban
 
