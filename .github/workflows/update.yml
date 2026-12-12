@@ -5,6 +5,10 @@ on:
     - cron: "17 3 * * 1"        # every Monday 03:17 UTC: check WorldPop for new releases
   workflow_dispatch:
     inputs:
+      population_only:
+        description: "Initial publication with real Global2 data only (requires no prior release)"
+        type: boolean
+        default: false
       force:
         description: "Rebuild all data even if WorldPop has not changed"
         type: boolean
@@ -28,6 +32,7 @@ jobs:
     timeout-minutes: 340
     env:
       GH_TOKEN: ${{ github.token }}
+      PYTHONUNBUFFERED: "1"
     steps:
       - uses: actions/checkout@v4
 
@@ -55,7 +60,14 @@ jobs:
         run: |
           ARGS=""
           if [ "${{ inputs.force }}" = "true" ] || [ -z "${{ steps.prev.outputs.tag }}" ]; then ARGS="--force"; fi
-          python pipeline/build.py $ARGS
+          if [ "${{ inputs.population_only }}" = "true" ]; then
+            if [ -n "${{ steps.prev.outputs.tag }}" ]; then
+              echo "::error::The initial publication is only available before the first data release."
+              exit 1
+            fi
+            ARGS="$ARGS --population-only"
+          fi
+          python -u pipeline/build.py $ARGS
 
       - name: Publish new data release
         if: steps.build.outputs.changed == 'true'
@@ -64,7 +76,7 @@ jobs:
           tar czf release/site_data.tar.gz site_data
           # the whole website in one zip, to view privately: unzip, then `python -m http.server -d site`
           rm -rf site && cp -r docs site && rm -rf site/data && cp -r site_data site/data && zip -qr release/site.zip site && rm -rf site
-          NOTES="Automatic build from WorldPop. Versions: $(python -c "import json;m=json.load(open('data/manifest.json'))['manifest'];print(m['population'].get('100m',{}).get('alias'), '|', m['futurepop'].get('version'), '|', (m.get('age') or {}).get('alias'))")"
+          NOTES="Automatic build from WorldPop. Versions: $(python -c "import json;m=json.load(open('data/manifest.json'))['manifest'];print(m['population'].get('100m',{}).get('alias'), '|', (m.get('futurepop') or {}).get('version'), '|', (m.get('age') or {}).get('alias'))")"
           gh release create "$TAG" release/* --title "Kosovo population data $TAG" --notes "$NOTES"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

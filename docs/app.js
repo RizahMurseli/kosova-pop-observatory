@@ -790,6 +790,10 @@ function renderAll() {
   if (!M.map) initMap(); else { mapControls(); }
   initAnim(); initCharts(); initTables(); initAnalysis(); renderDownloads();
   const m = S.catalog?.manifest || {};
+  const status = $("status");
+  const initial = m.mode === "population-only";
+  status.textContent = initial ? t("initial_coverage") : "";
+  status.style.display = initial ? "" : "none";
   const fpv = m.futurepop?.version || "", g2 = m.population?.["100m"]?.alias || "";
   $("foot").innerHTML = `${t("updated")}: ${S.stats.updated} · ${g2} · ${fpv} · <a href="https://www.worldpop.org">WorldPop</a> (CC BY 4.0) · <a href="https://www.geoboundaries.org">geoBoundaries</a>`;
 }

@@ -27,6 +27,8 @@ import os
 import re
 import shutil
 import sys
+import tempfile
+import time
 import zipfile
 from pathlib import Path
 
@@ -70,17 +72,27 @@ def fetch(url: str, dest_dir: Path) -> Path:
     if dest.exists() and dest.stat().st_size > 0:
         return dest
     tmp = dest.with_suffix(dest.suffix + ".part")
-    for i in range(4):
+    log(f"  Downloading {dest.name}")
+    for i in range(3):
         try:
-            with sources.SESSION.get(url, stream=True, timeout=300) as r:
+            deadline = time.monotonic() + 1800
+            with sources.SESSION.get(url, stream=True, timeout=(15, 60)) as r:
                 r.raise_for_status()
                 with open(tmp, "wb") as f:
+                    downloaded, next_report = 0, 128 << 20
                     for chunk in r.iter_content(1 << 20):
+                        if time.monotonic() > deadline:
+                            raise TimeoutError(f"Download exceeded 30 minutes: {dest.name}")
                         f.write(chunk)
+                        downloaded += len(chunk)
+                        if downloaded >= next_report:
+                            log(f"  {dest.name}: {downloaded >> 20} MiB downloaded")
+                            next_report += 128 << 20
             tmp.rename(dest)
             return dest
         except Exception as e:  # noqa: BLE001
-            log(f"  retry {i+1} {url}: {e}")
+            tmp.unlink(missing_ok=True)
+            log(f"  attempt {i+1} {url}: {e}")
     raise RuntimeError(f"download failed: {url}")
 
 
@@ -90,7 +102,8 @@ def fetch(url: str, dest_dir: Path) -> Path:
 # with HTTP range requests (GDAL /vsicurl/), and download the whole file only if that fails.
 os.environ.setdefault("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR")
 os.environ.setdefault("CPL_VSIL_CURL_ALLOWED_EXTENSIONS", ".tif,.tiff,.zip")
-os.environ.setdefault("GDAL_HTTP_MAX_RETRY", "5")
+os.environ.setdefault("GDAL_HTTP_TIMEOUT", "45")
+os.environ.setdefault("GDAL_HTTP_MAX_RETRY", "2")
 os.environ.setdefault("GDAL_HTTP_RETRY_DELAY", "3")
 os.environ.setdefault("VSI_CACHE", "TRUE")
 REMOTE_STATS = {"remote": 0, "downloaded": 0}
@@ -98,6 +111,9 @@ REMOTE_STATS = {"remote": 0, "downloaded": 0}
 
 def read_any(url: str, sub: str, bounds):
     """Kosovo window of a raster: remote range read first, full download as fallback."""
+    if re.search(r"/(?:XKX|KOS)/", url, re.I):
+        REMOTE_STATS["downloaded"] += 1
+        return read_clip(str(fetch(url, RAW / sub)), bounds)
     if url.startswith("http"):
         try:
             out = read_clip(f"/vsicurl/{url}", bounds)
@@ -118,10 +134,9 @@ class HTTPRangeFile(io.RawIOBase):
         r = sources.SESSION.head(url, allow_redirects=True, timeout=60)
         r.raise_for_status()
         self.size = int(r.headers["Content-Length"])
-        if r.headers.get("Accept-Ranges", "").lower() != "bytes":
-            probe = sources.SESSION.get(url, headers={"Range": "bytes=0-0"}, timeout=60)
-            if probe.status_code != 206:
-                raise OSError("server does not support range requests")
+        # A response can advertise byte ranges but return the whole archive.
+        self.read(1)
+        self.pos = 0
 
     def seekable(self):
         return True
@@ -142,10 +157,16 @@ class HTTPRangeFile(io.RawIOBase):
         if n == 0 or self.pos >= self.size:
             return b""
         end = min(self.size, self.pos + n) - 1
-        r = sources.SESSION.get(self.url, headers={"Range": f"bytes={self.pos}-{end}"}, timeout=120)
-        r.raise_for_status()
-        self.pos += len(r.content)
-        return r.content
+        with sources.SESSION.get(self.url, headers={"Range": f"bytes={self.pos}-{end}"},
+                                 stream=True, timeout=(15, 45)) as response:
+            expected = f"bytes {self.pos}-{end}/{self.size}"
+            if response.status_code != 206 or response.headers.get("Content-Range") != expected:
+                raise OSError(f"Server ignored or changed byte range ({response.status_code})")
+            data = response.content
+        if len(data) != end - self.pos + 1:
+            raise OSError("Incomplete byte-range response")
+        self.pos += len(data)
+        return data
 
     def readinto(self, b):
         d = self.read(len(b))
@@ -373,8 +394,8 @@ class Builder:
                 for x_, y_, r, c in zip(xs, ys, rows, cols):
                     k = ids[r, c]
                     wr.writerow([f"{x_:.5f}", f"{y_:.5f}", f"{arr[r, c]:.2f}", zones.ids[k] if k >= 0 else ""])
-        b = rasterio.transform.array_bounds(h, w, tr)  # (south, west, north, east)
-        self.stats["img100"] = {"bounds": [[b[0], b[1]], [b[2], b[3]]], "vmax": vmax, "files": img_meta}
+        west, south, east, north = rasterio.transform.array_bounds(h, w, tr)
+        self.stats["img100"] = {"bounds": [[south, west], [north, east]], "vmax": vmax, "files": img_meta}
         self.add_series("g2", "WorldPop Global2", info.get("alias"), "100m", vals)
         self.stats["settlement"] = {"label": "populated 100 m cells (km²)", "source": info.get("alias"),
                                     "years": sorted(built),
@@ -429,11 +450,21 @@ class Builder:
             key = ssp.lower()
             tif_dir = REL / f"tmp_{key}"
             for name, p in paths:
-                m = re.search(r"(20\d\d|2100)", Path(name).name)
+                m = re.search(r"(?<![A-Za-z0-9])(20\d\d|2100)(?!\d)", Path(name).name)
                 if not m:
                     continue
                 y = int(m.group(1))
-                arr, tr, crs = read_clip(p, self.bounds)
+                log(f"  FuturePop {ssp} {y}: {Path(name).name}")
+                if local is not None and local.suffix.lower() == ".zip":
+                    # Decompress a member once: repeated random access through
+                    # GDAL's /vsizip can otherwise restart decompression.
+                    with tempfile.TemporaryDirectory(dir=local.parent) as scratch:
+                        raster = Path(scratch) / "member.tif"
+                        with zipfile.ZipFile(local) as archive, archive.open(name) as src, raster.open("wb") as dst:
+                            shutil.copyfileobj(src, dst, 1 << 20)
+                        arr, tr, crs = read_clip(str(raster), self.bounds)
+                else:
+                    arr, tr, crs = read_clip(p, self.bounds)
                 if zones is None:
                     zones = Zones(self.muni, tr, arr.shape, 10)
                 vals[y] = zones.sums(arr)
@@ -470,6 +501,7 @@ class Builder:
             return u, mm, read_any(u, "age", self.bounds)
 
         for y in years:
+            log(f"  Age/sex {y}: {len(files[y])} rasters")
             with cf.ThreadPoolExecutor(8) as ex:
                 got = list(ex.map(one, files[y]))
             per = {m: {"m": [0.0] * len(AGE_GROUPS), "f": [0.0] * len(AGE_GROUPS)} for m in self.muni["id"]}
@@ -598,10 +630,40 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--mock", action="store_true")
+    ap.add_argument("--population-only", action="store_true", help="Publish a first edition with real Global2 population")
+    ap.add_argument("--futurepop-smoke", choices=SSPS, help="Read the first usable raster of one real FuturePop archive; never publish")
     ap.add_argument("--check-only", action="store_true", help="only report whether WorldPop changed")
     a = ap.parse_args()
 
-    man = mock_manifest() if a.mock else sources.discover()
+    if a.futurepop_smoke:
+        future = sources.discover_futurepop()
+        url = future["files"][a.futurepop_smoke]
+        local = fetch(url, RAW / "futurepop")
+        muni, _ = kosovo()
+        with zipfile.ZipFile(local) as archive, tempfile.TemporaryDirectory(dir=local.parent) as scratch:
+            member = next(n for n in archive.namelist() if n.lower().endswith(".tif"))
+            path = Path(scratch) / "member.tif"
+            with archive.open(member) as src, path.open("wb") as dst:
+                shutil.copyfileobj(src, dst, 1 << 20)
+            arr, tr, _ = read_clip(str(path), muni.total_bounds)
+            total = sum(Zones(muni, tr, arr.shape, 10).sums(arr).values())
+            if total <= 0:
+                raise RuntimeError(f"No population in Kosovo raster {member}")
+            log(f"{a.futurepop_smoke}: {member} -> {arr.shape}, {total:,.0f} people")
+        return
+    if a.population_only:
+        man = {"mode": "population-only", "population": sources.discover_population(),
+               "futurepop": {}, "age": {}, "settlement": {}}
+    else:
+        man = mock_manifest() if a.mock else sources.discover()
+    if not a.mock and not a.check_only:
+        for resolution in ("100m", "1km"):
+            available = man["population"].get(resolution, {}).get("files", {})
+            missing = set(map(str, range(2015, 2031))) - set(available)
+            if missing:
+                sys.exit(f"Global2 {resolution}: missing years {', '.join(sorted(missing))}")
+        if not a.population_only and set(man["futurepop"].get("files", {})) != set(SSPS):
+            sys.exit("FuturePop discovery did not return all five scenarios")
     h = manifest_hash(man)
     old = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
     changed = old.get("hash") != h
@@ -628,6 +690,11 @@ def main():
     b.settlement_layer()
     b.tables()
     b.gifs()
+    if not a.mock and not a.population_only:
+        for scenario in SSPS:
+            years = set(b.grids.get(scenario.lower(), ()))
+            if not set(range(2030, 2101, 5)) <= years:
+                sys.exit(f"{scenario}: FuturePop projections for 2030–2100 are incomplete")
     b.finish(tag)
     if not a.mock:
         MANIFEST.parent.mkdir(parents=True, exist_ok=True)

@@ -225,19 +225,24 @@ def discover_futurepop() -> dict:
         if zips:
             version = alias
             break
-    # 2) directory listing of the project repo (catches releases before the hub lists them)
+    # Current versions have a release directory and a population download page.
     dirs = [l for l in _links(FUTUREPOP_DIR) if re.search(r"SSPs?_1km_v[\d_]+/?$", l)]
-    if dirs:
-        newest = max(dirs, key=lambda d: version_key(d.rstrip("/").split("/")[-1]))
-        vname = newest.rstrip("/").split("/")[-1]
-        if not version or version_key(vname) > version_key(version):
+    for folder in sorted(dirs, key=version_key, reverse=True):
+        release_dirs = [u for u in _links(folder) if re.search(r"/R20\d{2}[A-Z]/$", u)]
+        catalogs = sorted(set(release_dirs), reverse=True) or [folder]
+        for catalog in catalogs:
             found = {}
-            for l in _links(newest if newest.endswith("/") else newest + "/"):
-                m = re.search(r"(SSP[1-5])", l, re.I)
-                if m and l.lower().endswith(".zip"):
-                    found[m.group(1).upper()] = l
-            if found:
-                zips, version = found, vname
+            for link in _links(catalog):
+                match = re.search(r"(SSP[1-5]).*\.zip$", link, re.I)
+                if match and ("2100_2300" not in link and
+                              (not release_dirs or "/population/" in link)):
+                    found[match.group(1).upper()] = link
+            if len(found) == 5:
+                label = folder.rstrip("/").rsplit("/", 1)[-1]
+                if release_dirs:
+                    label += " " + catalog.rstrip("/").rsplit("/", 1)[-1]
+                print(f"  FuturePop: {label} ({len(found)} scenarios)")
+                return {"version": label, "files": dict(sorted(found.items()))}
     # 3) known v0.2 layout as last resort
     if not zips:
         base = "https://data.worldpop.org/repo/prj/FuturePop/SSPs_1km_v0_2/"
@@ -249,7 +254,7 @@ def discover_futurepop() -> dict:
 
 
 def discover() -> dict:
-    print("Discovering WorldPop datasets for Kosovo …")
+    print("Discovering WorldPop datasets for Kosovo …", flush=True)
     return {
         "population": discover_population(),
         "age": discover_age(),
