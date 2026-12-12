@@ -1,0 +1,57 @@
+{
+ "hash": "f7a5c45cde62f41f",
+ "built": "2026-12-12 23:17 UTC",
+ "release_tag": "data-20261212-2316",
+ "manifest": {
+  "mode": "population-only",
+  "population": {
+   "100m": {
+    "alias": "G2_CN_POP_R25A_100m",
+    "iso": "KOS",
+    "files": {
+     "2015": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2015/XKX/v1/100m/constrained/xkx_pop_2015_CN_100m_R2025A_v1.tif",
+     "2016": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2016/XKX/v1/100m/constrained/xkx_pop_2016_CN_100m_R2025A_v1.tif",
+     "2017": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2017/XKX/v1/100m/constrained/xkx_pop_2017_CN_100m_R2025A_v1.tif",
+     "2018": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2018/XKX/v1/100m/constrained/xkx_pop_2018_CN_100m_R2025A_v1.tif",
+     "2019": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2019/XKX/v1/100m/constrained/xkx_pop_2019_CN_100m_R2025A_v1.tif",
+     "2020": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2020/XKX/v1/100m/constrained/xkx_pop_2020_CN_100m_R2025A_v1.tif",
+     "2021": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2021/XKX/v1/100m/constrained/xkx_pop_2021_CN_100m_R2025A_v1.tif",
+     "2022": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2022/XKX/v1/100m/constrained/xkx_pop_2022_CN_100m_R2025A_v1.tif",
+     "2023": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2023/XKX/v1/100m/constrained/xkx_pop_2023_CN_100m_R2025A_v1.tif",
+     "2024": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2024/XKX/v1/100m/constrained/xkx_pop_2024_CN_100m_R2025A_v1.tif",
+     "2025": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/XKX/v1/100m/constrained/xkx_pop_2025_CN_100m_R2025A_v1.tif",
+     "2026": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2026/XKX/v1/100m/constrained/xkx_pop_2026_CN_100m_R2025A_v1.tif",
+     "2027": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2027/XKX/v1/100m/constrained/xkx_pop_2027_CN_100m_R2025A_v1.tif",
+     "2028": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2028/XKX/v1/100m/constrained/xkx_pop_2028_CN_100m_R2025A_v1.tif",
+     "2029": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2029/XKX/v1/100m/constrained/xkx_pop_2029_CN_100m_R2025A_v1.tif",
+     "2030": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2030/XKX/v1/100m/constrained/xkx_pop_2030_CN_100m_R2025A_v1.tif"
+    }
+   },
+   "1km": {
+    "alias": "G2_CN_POP_R25A_1km",
+    "iso": "KOS",
+    "files": {
+     "2015": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2015/XKX/v1/1km_ua/constrained/xkx_pop_2015_CN_1km_R2025A_UA_v1.tif",
+     "2016": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2016/XKX/v1/1km_ua/constrained/xkx_pop_2016_CN_1km_R2025A_UA_v1.tif",
+     "2017": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2017/XKX/v1/1km_ua/constrained/xkx_pop_2017_CN_1km_R2025A_UA_v1.tif",
+     "2018": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2018/XKX/v1/1km_ua/constrained/xkx_pop_2018_CN_1km_R2025A_UA_v1.tif",
+     "2019": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2019/XKX/v1/1km_ua/constrained/xkx_pop_2019_CN_1km_R2025A_UA_v1.tif",
+     "2020": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2020/XKX/v1/1km_ua/constrained/xkx_pop_2020_CN_1km_R2025A_UA_v1.tif",
+     "2021": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2021/XKX/v1/1km_ua/constrained/xkx_pop_2021_CN_1km_R2025A_UA_v1.tif",
+     "2022": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2022/XKX/v1/1km_ua/constrained/xkx_pop_2022_CN_1km_R2025A_UA_v1.tif",
+     "2023": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2023/XKX/v1/1km_ua/constrained/xkx_pop_2023_CN_1km_R2025A_UA_v1.tif",
+     "2024": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2024/XKX/v1/1km_ua/constrained/xkx_pop_2024_CN_1km_R2025A_UA_v1.tif",
+     "2025": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/XKX/v1/1km_ua/constrained/xkx_pop_2025_CN_1km_R2025A_UA_v1.tif",
+     "2026": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2026/XKX/v1/1km_ua/constrained/xkx_pop_2026_CN_1km_R2025A_UA_v1.tif",
+     "2027": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2027/XKX/v1/1km_ua/constrained/xkx_pop_2027_CN_1km_R2025A_UA_v1.tif",
+     "2028": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2028/XKX/v1/1km_ua/constrained/xkx_pop_2028_CN_1km_R2025A_UA_v1.tif",
+     "2029": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2029/XKX/v1/1km_ua/constrained/xkx_pop_2029_CN_1km_R2025A_UA_v1.tif",
+     "2030": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2030/XKX/v1/1km_ua/constrained/xkx_pop_2030_CN_1km_R2025A_UA_v1.tif"
+    }
+   }
+  },
+  "futurepop": {},
+  "age": {},
+  "settlement": {}
+ }
+}
