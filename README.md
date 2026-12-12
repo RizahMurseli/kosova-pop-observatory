@@ -12,14 +12,14 @@ Uebsajt i hapur që mbledh të gjitha të dhënat e popullsisë së **WorldPop**
 |---|---|---|---|
 | Popullsia (Global2) | 2015–2030, çdo vit | 100 m dhe 1 km | WorldPop Global2 (R2025A ose më i ri) |
 | Mosha dhe gjinia | 2015–2030 | 20 grupmosha × M/F | WorldPop Global2 Age/Sex |
-| Projeksionet SSP1–SSP5 | 2025–2100, çdo 5 vjet | 1 km | WorldPop FuturePop (v0.2 ose më i ri) |
+| Projeksionet SSP1–SSP5 | 2030–2100, çdo 5 vjet | 1 km | WorldPop FuturePop (R2026A v1.0 ose më i ri) |
 | Sipërfaqja e banuar | 2015–2030 | 100 m | nga qelizat e banuara të Global2 |
 | Kufijtë | – | 38 komuna, 7 rajone | geoBoundaries (gbOpen XKX) |
 
 ## Funksionet e uebsajtit
 
 - **Harta** – komunat, rajonet, rrjetë 1 km ose raster 100 m; popullsia, dendësia, ndryshimi %, mosha 65+, 0–14, raporti i varësisë, raporti gjinor. Eksport në PNG (deri në 3600 px, për printim), GeoJSON dhe CSV.
-- **Animacion** – 2015→2030 dhe 2025→2100 për çdo skenar. Regjistrimi bëhet si video (WebM), dhe ka edhe GIF të gatshme.
+- **Animacion** – 2015→2030 dhe 2030→2100 për çdo skenar. Regjistrimi bëhet si video (WebM), dhe ka edhe GIF të gatshme.
 - **Grafikë** – trendet, renditja, piramida e moshës, plakja e popullsisë, sipërfaqja e banuar. Çdo grafik shkarkohet në PNG dhe CSV.
 - **Tabela** – të renditshme, me kërkim, CSV dhe kopjim në Excel.
 - **Analiza** – krahasimi i skenarëve, zonat e rritjes dhe rënies 1 km, përqendrimi urban.
@@ -47,7 +47,7 @@ cp -r site_data docs/data && python -m http.server -d docs
 ## Licenca dhe citimi
 
 Të dhënat: WorldPop, **CC BY 4.0**. Citoni:
-- Bondarenko M. et al. (2025). *Global 1km-grid population projections for 2025–2100 consistent with the SSP 3.2, v0.2.* doi:10.5258/SOTON/WP00849
+- Bondarenko M. et al. (2025). *Global 1km-grid population projections for 2030–2100 consistent with the SSP 3.2, v0.2.* doi:10.5258/SOTON/WP00849
 - Bondarenko M. et al. (2025). *The spatial distribution of population 2015–2030, R2025A v1.* doi:10.5258/SOTON/WP00839
 
 Kufijtë: geoBoundaries (CC BY 4.0). Kodi: MIT.

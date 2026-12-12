@@ -189,6 +189,15 @@ def remote_zip_members(url: str):
     return None
 
 
+def read_archive_member(archive_path, name, bounds):
+    # Materialize one member so windowed GDAL reads don't restart ZIP inflation.
+    with tempfile.TemporaryDirectory(dir=archive_path.parent) as scratch:
+        raster = Path(scratch) / "member.tif"
+        with zipfile.ZipFile(archive_path) as archive, archive.open(name) as src, raster.open("wb") as dst:
+            shutil.copyfileobj(src, dst, 1 << 20)
+        return read_clip(str(raster), bounds)
+
+
 def kosovo():
     m = gpd.read_file(ROOT / "boundaries" / "kosovo_municipalities.geojson")
     r = gpd.read_file(ROOT / "boundaries" / "kosovo_regions.geojson")
@@ -428,58 +437,68 @@ class Builder:
     # ---- FuturePop SSP1-5
     def futurepop(self):
         fp = self.man.get("futurepop") or {}
-        for ssp, url in (fp.get("files") or {}).items():
-            log(f"FuturePop {ssp}: {url}")
-            local = None
-            paths = remote_zip_members(url) if url.startswith("http") and url.lower().endswith(".zip") else None
-            if paths is None and url.startswith("http") and url.lower().endswith(".tif"):
-                paths = [(Path(url).name, f"/vsicurl/{url}")]
-            if paths:
-                log(f"  reading {len(paths)} rasters in place on the WorldPop server")
-                REMOTE_STATS["remote"] += len(paths)
-            else:
+        def scenario(item):
+            ssp, url = item
+            self.futurepop_scenario(ssp, url, fp.get("version"))
+
+        # Two archives at a time, with each archive removed after Kosovo is clipped.
+        with cf.ThreadPoolExecutor(max_workers=2) as pool:
+            list(pool.map(scenario, (fp.get("files") or {}).items()))
+
+    def futurepop_scenario(self, ssp, url, version):
+        log(f"FuturePop {ssp}: {url}")
+        remote = url.startswith("http")
+        archive_source = url.lower().endswith(".zip")
+        local = None
+        if archive_source:
+            paths = remote_zip_members(url) if remote else None
+            if not paths:
                 local = fetch(url, RAW / "futurepop")
-                REMOTE_STATS["downloaded"] += 1
-                if str(local).lower().endswith(".zip"):
-                    with zipfile.ZipFile(local) as z:
-                        members = [n for n in z.namelist() if n.lower().endswith(".tif")]
-                    paths = [(n, f"/vsizip/{local}/{n}") for n in members]
-                else:
-                    paths = [(local.name, str(local))]
-            vals, zones, frames = {}, None, []
-            key = ssp.lower()
-            tif_dir = REL / f"tmp_{key}"
-            for name, p in paths:
-                m = re.search(r"(?<![A-Za-z0-9])(20\d\d|2100)(?!\d)", Path(name).name)
-                if not m:
-                    continue
-                y = int(m.group(1))
-                log(f"  FuturePop {ssp} {y}: {Path(name).name}")
-                if local is not None and local.suffix.lower() == ".zip":
-                    # Decompress a member once: repeated random access through
-                    # GDAL's /vsizip can otherwise restart decompression.
-                    with tempfile.TemporaryDirectory(dir=local.parent) as scratch:
-                        raster = Path(scratch) / "member.tif"
-                        with zipfile.ZipFile(local) as archive, archive.open(name) as src, raster.open("wb") as dst:
-                            shutil.copyfileobj(src, dst, 1 << 20)
-                        arr, tr, crs = read_clip(str(raster), self.bounds)
-                else:
-                    arr, tr, crs = read_clip(p, self.bounds)
-                if zones is None:
-                    zones = Zones(self.muni, tr, arr.shape, 10)
-                vals[y] = zones.sums(arr)
-                write_grid_json(arr, tr, zones, SITE / "grid" / f"{key}_{y}.json")
-                write_tif(np.where(zones.inside > 0, arr, np.nan), tr, crs, tif_dir / f"kosovo_{key}_1km_{y}.tif")
-                self.grids.setdefault(key, []).append(y)
-                frames.append((y, (f"Kosova · {y} · FuturePop {ssp}", (arr, self.extent(tr, arr.shape)))))
-            if vals:
-                self.add_series(key, f"FuturePop {ssp}", fp.get("version"), "1km", vals)
-                self.gif_frames[key] = [f for _, f in sorted(frames, key=lambda t: t[0])]
-                self.grids[key].sort()
-                self.zip_dir(tif_dir, f"kosovo_futurepop_{key}_1km_geotiff.zip",
-                             f"GeoTIFF 1 km, FuturePop {ssp} {fp.get('version')}")
-            if local is not None and url.startswith("http"):
-                local.unlink(missing_ok=True)   # global zips are big; keep the runner disk free
+                with zipfile.ZipFile(local) as archive:
+                    paths = [(name, None) for name in archive.namelist() if name.lower().endswith(".tif")]
+                REMOTE_STATS["downloaded"] += int(remote)
+        else:
+            paths = [(Path(url).name, None)]
+        vals, zones, frames = {}, None, []
+        key = ssp.lower()
+        tif_dir = REL / f"tmp_{key}"
+        for name, p in paths:
+            m = re.search(r"(?<![A-Za-z0-9])(20\d\d|2100)(?!\d)", Path(name).name)
+            if not m:
+                continue
+            y = int(m.group(1))
+            log(f"  FuturePop {ssp} {y}: {Path(name).name}")
+            if archive_source:
+                if local is None:
+                    try:
+                        arr, tr, crs = read_clip(p, self.bounds)
+                        REMOTE_STATS["remote"] += 1
+                    except Exception as error:
+                        log(f"  Remote ZIP raster failed: {error}")
+                        local = fetch(url, RAW / "futurepop")
+                        REMOTE_STATS["downloaded"] += 1
+                if local is not None:
+                    arr, tr, crs = read_archive_member(local, name, self.bounds)
+            else:
+                arr, tr, crs = read_any(url, "futurepop", self.bounds)
+            if not np.any(arr > 0):
+                raise ValueError(f"Empty population raster for {ssp} {y}")
+            if zones is None or grid != (tr, arr.shape):
+                grid = (tr, arr.shape)
+                zones = Zones(self.muni, tr, arr.shape, 10)
+            vals[y] = zones.sums(arr)
+            write_grid_json(arr, tr, zones, SITE / "grid" / f"{key}_{y}.json")
+            write_tif(np.where(zones.inside > 0, arr, np.nan), tr, crs, tif_dir / f"kosovo_{key}_1km_{y}.tif")
+            self.grids.setdefault(key, []).append(y)
+            frames.append((y, (f"Kosova · {y} · FuturePop {ssp}", (arr, self.extent(tr, arr.shape)))))
+        if vals:
+            self.add_series(key, f"FuturePop {ssp}", version, "1km", vals)
+            self.gif_frames[key] = [f for _, f in sorted(frames, key=lambda t: t[0])]
+            self.grids[key].sort()
+            self.zip_dir(tif_dir, f"kosovo_futurepop_{key}_1km_geotiff.zip",
+                         f"GeoTIFF 1 km, FuturePop {ssp} {version}")
+        if local is not None and url.startswith("http"):
+            local.unlink(missing_ok=True)   # global zips are big; keep the runner disk free
 
     # ---- Age & sex
     def age(self):
@@ -615,7 +634,7 @@ class Builder:
         catalog = {"updated": self.stats["updated"], "release_tag": tag, "repo": REPO,
                    "release_url": f"https://github.com/{REPO}/releases/tag/{tag}",
                    "downloads": [dict(d, url=f"https://github.com/{REPO}/releases/download/{tag}/{d['file']}")
-                                 for d in self.downloads],
+                                 for d in sorted(self.downloads, key=lambda item: item["file"])],
                    "manifest": self.man}
         (SITE / "catalog.json").write_text(json.dumps(catalog, indent=1, ensure_ascii=False))
 
@@ -640,16 +659,13 @@ def main():
         url = future["files"][a.futurepop_smoke]
         local = fetch(url, RAW / "futurepop")
         muni, _ = kosovo()
-        with zipfile.ZipFile(local) as archive, tempfile.TemporaryDirectory(dir=local.parent) as scratch:
+        with zipfile.ZipFile(local) as archive:
             member = next(n for n in archive.namelist() if n.lower().endswith(".tif"))
-            path = Path(scratch) / "member.tif"
-            with archive.open(member) as src, path.open("wb") as dst:
-                shutil.copyfileobj(src, dst, 1 << 20)
-            arr, tr, _ = read_clip(str(path), muni.total_bounds)
-            total = sum(Zones(muni, tr, arr.shape, 10).sums(arr).values())
-            if total <= 0:
-                raise RuntimeError(f"No population in Kosovo raster {member}")
-            log(f"{a.futurepop_smoke}: {member} -> {arr.shape}, {total:,.0f} people")
+        arr, tr, _ = read_archive_member(local, member, muni.total_bounds)
+        total = sum(Zones(muni, tr, arr.shape, 10).sums(arr).values())
+        if total <= 0:
+            raise RuntimeError(f"No population in Kosovo raster {member}")
+        log(f"{a.futurepop_smoke}: {member} -> {arr.shape}, {total:,.0f} people")
         return
     if a.population_only:
         man = {"mode": "population-only", "population": sources.discover_population(),

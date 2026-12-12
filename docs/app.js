@@ -710,9 +710,17 @@ function initAnalysis() {
 }
 function sspCompare() {
   const id = $("anUnit").value, ks = seriesKeys().filter((k) => k.startsWith("ssp"));
-  const cols = [2025, 2030, 2050, 2075, 2100].filter((y) => ks.some((k) => S.stats.series[k].years.includes(y)));
-  const head = ["", ...cols, "2025→2050", "2025→2100"];
-  const rows = ks.map((k) => { const v = cols.map((y) => valueAt(k, id, y)); const a = valueAt(k, id, 2025), b = valueAt(k, id, 2050), c = valueAt(k, id, 2100); return [seriesLabel(k), ...v, 100 * (b / a - 1), 100 * (c / a - 1)]; });
+  const common = ks.length ? S.stats.series[ks[0]].years.filter((year) =>
+    ks.every((k) => S.stats.series[k].years.includes(year))) : [];
+  const base = common[0];
+  const cols = [...new Set([base, 2030, 2050, 2075, 2100])].filter((year) => common.includes(year));
+  const endYears = [2050, 2100].filter((year) => common.includes(year) && year > base);
+  const head = ["", ...cols, ...endYears.map((year) => `${base}→${year}`)];
+  const rows = ks.map((k) => {
+    const start = valueAt(k, id, base);
+    return [seriesLabel(k), ...cols.map((year) => valueAt(k, id, year)),
+      ...endYears.map((year) => start > 0 ? 100 * (valueAt(k, id, year) / start - 1) : NaN)];
+  });
   $("anSsp").innerHTML = `<thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((v, i) => `<td class="${i ? "num" : ""}${i > cols.length ? (v < 0 ? " neg" : " pos") : ""}">${i === 0 ? `<i class="dot" style="background:${SERIES_COLORS[ks[rows.indexOf(r)]]}"></i>${v}` : i > cols.length ? fmtPct(v) : fmt(v)}</td>`).join("")}</tr>`).join("")}</tbody>`;
   CSV.sspcmp = () => [[t("unit"), ...head.slice(1)], ...rows.map((r) => [uname(unitById(id)) + " " + r[0], ...r.slice(1).map((v) => +(+v).toFixed(2))])];
   const ds = ["g2", ...ks].filter((k) => S.stats.series[k]).map((k) => ({ label: seriesLabel(k), data: S.stats.series[k].years.map((y, i) => ({ x: y, y: seriesValues(k, id)[i] })), borderColor: SERIES_COLORS[k], backgroundColor: SERIES_COLORS[k], pointRadius: 1.5, borderWidth: k === "g2" ? 3 : 2, tension: 0.25 }));
