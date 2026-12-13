@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Rizah Murseli">
 <title>Gazeta e Popullsisë — Kosova Pop Observatory</title>
 <meta name="claude:search" content="Faqe e parë gazete, e gjeneruar automatikisht nga të dhënat e popullsisë së Kosovës. Lexuesi zgjedh edicionin kombëtar, rajonal ose komunal dhe merr tituj, harta dhe grafikë të llogaritur nga WorldPop dhe Censusi 2024. Duket si një gazetë klasike me shumë kolona, e gatshme për printim A3.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/playfair-display@5/900.css">
@@ -89,11 +90,24 @@ svg text{font-family:var(--body)}
   .gz-page{box-shadow:none;zoom:.73;width:1200px;margin:0 auto;background:#fff}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+.gz-mast-credit{display:block;margin-top:5px;font:700 13px var(--body)}
+.gz-bar a{color:inherit;text-underline-offset:3px}
+.gz-news{border-top:3px double var(--rule);padding-top:12px;margin-top:18px}
+.gz-news h2{font:700 24px/1.1 var(--head);margin:0 0 5px}
+.gz-news p{font:13px/1.4 var(--body);margin:5px 0 10px}
+.gz-news ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px}
+.gz-news li{border-top:1px solid var(--hair);padding:8px 0;line-height:1.2}
+.gz-news li a{font-weight:700;color:var(--ink);text-decoration-thickness:1px;text-underline-offset:2px}
+.gz-news li small{display:block;margin-bottom:4px;color:var(--ink2);font:11px system-ui,sans-serif}
+.gz-foot{gap:12px;flex-wrap:wrap}
+@media(max-width:650px){.gz-news ul{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
 <div class="gz-bar">
   <label>Edicioni <select id="ed"></select></label>
+  <a href="#lajmet">Njoftimet e fundit</a>
+  <a href="observatori.html">Atlasi dhe analizat</a>
   
   <span>Çdo titull dhe shifër gjenerohet nga të dhënat. Zgjidhni komunën tuaj. Printimi A3 funksionon në versionin e GitHub Pages.</span>
 </div>
@@ -101,7 +115,7 @@ svg text{font-family:var(--body)}
 
   <header class="gz-mast">
     <div class="gz-ear l">«Të dhëna të hapura<br>për vendime të mira»</div>
-    <div class="gz-title"><h1>Gazeta e Popullsisë</h1><p>Edicion i gjeneruar nga Kosova Pop Observatory · WorldPop · Censusi i ASK</p></div>
+    <div class="gz-title"><h1>Gazeta e Popullsisë</h1><p>Edicion i gjeneruar nga Kosova Pop Observatory · WorldPop · Censusi i ASK</p><strong class="gz-mast-credit">Autor i Gazetës: Rizah Murseli</strong></div>
     <div class="gz-ear r"><h4>Moti demografik</h4><div id="weather"></div></div>
   </header>
   <div class="gz-folio"><span id="folio-l"></span><span id="folio-c"></span><span class="ed" id="folio-ed"></span><span>Çmimi: 0,00 € · CC BY 4.0</span></div>
@@ -113,9 +127,9 @@ svg text{font-family:var(--body)}
       <div class="dek-rule"></div>
       <h3 class="hl-caps2" id="cen-h2"></h3>
       <p class="deck" id="cen-deck"></p>
-      <p class="byline">Nga redaksia e të dhënave</p>
+      <p class="byline">Rizah Murseli · Gazeta e Popullsisë</p>
       <div class="txt" id="cen-txt"></div>
-      <p class="cont">Vazhdon te Paneli › Cilësia</p>
+      <p class="cont"><a href="observatori.html#cilesia">Krahasimet dhe cilësia e të dhënave</a></p>
     </article>
     <!-- col 2: education -->
     <article class="gz-c" style="grid-column:2;grid-row:1 / span 2">
@@ -123,7 +137,7 @@ svg text{font-family:var(--body)}
       <p class="deck it" id="edu-deck"></p>
       <div class="box" id="edu-box"></div>
       <div class="txt" id="edu-txt"></div>
-      <p class="cont">Vazhdon te Paneli › Sektorët › Arsimi</p>
+      <p class="cont"><a href="observatori.html#sektoret">Treguesit për arsimin dhe sektorët</a></p>
     </article>
     <!-- lead -->
     <section class="gz-c last" style="grid-column:3 / span 4;grid-row:1">
@@ -167,7 +181,13 @@ svg text{font-family:var(--body)}
   </main>
 
   <section class="gz-strip" id="strip"></section>
-  <footer class="gz-foot"><span id="foot-l"></span><span>Burimet: WorldPop Global2 R2025A &amp; FuturePop R2026A (CC BY 4.0) · ASK, Censusi 2011 &amp; 2024 · geoBoundaries · DEGURBA (Eurostat/OKB 2020)</span></footer>
+  <section class="gz-news" id="lajmet" aria-labelledby="news-heading">
+    <h2 id="news-heading">Lajme dhe publikime për popullsinë</h2>
+    <p>Njoftime të WorldPop, tabela të ASKdata dhe botime të Observatorit, me lidhje drejt burimeve.</p>
+    <p id="news-status" role="status">Duke ngarkuar njoftimet…</p>
+    <ul id="news-list"></ul>
+  </section>
+  <footer class="gz-foot"><strong>© Rizah Murseli · Gazeta e Popullsisë</strong><span id="foot-l"></span><span id="foot-sources">Burimet: WorldPop Global2 &amp; FuturePop (CC BY 4.0) · ASK, Censusi 2011 &amp; 2024 · geoBoundaries · DEGURBA (Eurostat/OKB 2020)</span></footer>
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
@@ -215,6 +235,8 @@ function start(D){
     $('folio-c').textContent=`${DAY[now.getDay()]}, ${now.getDate()} ${MON[now.getMonth()]} ${now.getFullYear()}`;
     $('folio-ed').textContent=`Edicioni: ${LBL}`;
     $('foot-l').textContent=`Të dhënat: ${D.release||'Kosova Pop Observatory'} · Gazeta rigjenerohet me çdo përditësim`;
+    const versions=D.versions||{};
+    $('foot-sources').textContent=`Burimet: WorldPop Global2 ${versions.global2||''} · FuturePop ${versions.futurepop||''} (CC BY 4.0) · ASK, Censusi 2011 dhe 2024 · geoBoundaries · DEGURBA (Eurostat/OKB 2020)`;
     // ---------- weather ear ----------
     const sc=D.scenarios.filter(r=>r.id===u);
     const S=(s,y)=>{const r=sc.find(r=>r.skenari===s&&+r.viti===y);return r?+r.popullsia:null};
@@ -426,10 +448,34 @@ function start(D){
   }
 }
 
+async function loadNews(){
+  const status=$('news-status');
+  try{
+    const response=await fetch('gazeta-news.json',{cache:'no-cache'});
+    if(!response.ok) throw new Error(String(response.status));
+    const data=await response.json();
+    const approved={WorldPop:'www.worldpop.org',ASKdata:'askdata.rks-gov.net','Kosova Pop Observatory':'github.com'};
+    const format=new Intl.DateTimeFormat('sq',{dateStyle:'medium',timeZone:'Europe/Belgrade'});
+    const items=data.items.flatMap(item=>{
+      const url=new URL(item.url);
+      if(url.protocol!=='https:'||url.hostname!==approved[item.source])return [];
+      const row=el('li'),link=el('a','',item.title);
+      link.href=url.href;
+      row.append(el('small','',item.source+' · '+format.format(new Date(item.date))),link);
+      return [row];
+    });
+    $('news-list').replaceChildren(...items);
+    status.textContent=items.length?'Kontrolli i fundit: '+format.format(new Date(data.checked_at)):'Aktualisht s’ka njoftime nga burimet e zgjedhura.';
+  }catch{
+    status.textContent='Njoftimet nuk u ngarkuan. Provoni ta rifreskoni faqen.';
+  }
+}
+loadNews();
+
 // ---------- data ----------
 const EMB=document.getElementById('gz-data'),BUNDLE=document.documentElement.getAttribute('data-bundle');
 if(EMB){start(JSON.parse(EMB.textContent));}
-else if(BUNDLE){fetch(BUNDLE).then(r=>r.json()).then(start).catch(e=>{document.getElementById('page').prepend(Object.assign(document.createElement('p'),{textContent:'Të dhënat e gazetës nuk u ngarkuan: '+e.message}))});}
+else if(BUNDLE){fetch(BUNDLE,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(String(r.status));return r.json()}).then(start).catch(e=>{document.getElementById('page').prepend(Object.assign(document.createElement('p'),{textContent:'Të dhënat e gazetës nuk u ngarkuan: '+e.message}))});}
 else{
   const base=document.documentElement.getAttribute('data-panel-base')||'../data/panel/';
   const F={indicators:'indicators.json',scenarios:'scenarios.json',pyramids:'pyramids.json',classes:'classes.json',degurba:'degurba.json',concentration:'concentration.json',grid:'degurba_grid.json',quality:'quality.json',geo:'municipalities.json'};

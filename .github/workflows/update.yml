@@ -2,7 +2,8 @@ name: Update data & publish site
 
 on:
   schedule:
-    - cron: "17 3 * * 1"        # every Monday 03:17 UTC: check WorldPop for new releases
+    - cron: "17 3 * * 1"        # Monday: check for new WorldPop datasets
+    - cron: "43 5 * * *"        # Daily: refresh newspaper notices
   workflow_dispatch:
     inputs:
       site_only:
@@ -41,7 +42,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Free disk space (FuturePop global zips are large)
-        if: inputs.site_only != true
+        if: inputs.site_only != true && github.event.schedule != '43 5 * * *'
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
           df -h /
@@ -61,7 +62,7 @@ jobs:
           echo "previous data release: ${TAG:-none}"
 
       - name: Check WorldPop and rebuild if something new was published
-        if: inputs.site_only != true
+        if: inputs.site_only != true && github.event.schedule != '43 5 * * *'
         id: build
         run: |
           ARGS=""
@@ -90,13 +91,21 @@ jobs:
         if: inputs.population_only != true
         run: python -u pipeline/panel.py site_data site_data/panel
 
+      - name: Refresh newspaper data and official notices
+        run: |
+          if [ -f site_data/panel/indicators.json ]; then
+            python -u pipeline/gazeta.py site_data
+          else
+            python -u pipeline/gazeta.py site_data --news-only
+          fi
+
       - name: Publish new data release
         if: steps.build.outputs.changed == 'true'
         run: |
           TAG="${{ steps.build.outputs.tag }}"
           tar czf release/site_data.tar.gz site_data
           # the whole website in one zip, to view privately: unzip, then `python -m http.server -d site`
-          rm -rf site && cp -r docs site && rm -rf site/data && cp -r site_data site/data && zip -qr release/site.zip site && rm -rf site
+          rm -rf site && cp -r docs site && rm -rf site/data && cp -r site_data site/data && cp site_data/gazeta-*.json site/ && zip -qr release/site.zip site && rm -rf site
           NOTES="Automatic build from WorldPop. Versions: $(python -c "import json;m=json.load(open('data/manifest.json'))['manifest'];print(m['population'].get('100m',{}).get('alias'), '|', (m.get('futurepop') or {}).get('version'), '|', (m.get('age') or {}).get('alias'))")"
           gh release create "$TAG" release/* --title "Kosovo population data $TAG" --notes "$NOTES"
           git config user.name "github-actions[bot]"
@@ -108,6 +117,7 @@ jobs:
       - name: Assemble site
         run: |
           rm -rf _site && cp -r docs _site && rm -rf _site/data && cp -r site_data _site/data
+          cp site_data/gazeta-*.json _site/
           du -sh _site
 
       # The site is published on GitHub Pages. To make it private again, set:
