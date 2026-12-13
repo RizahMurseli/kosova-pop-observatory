@@ -6,7 +6,7 @@
 <script>
   const anchor = location.hash.slice(1);
   const aliases = {"ballina": "ballina", "permbledhje": "overview", "harta-komunave": "atlas", "skenaret-njesia": "analysis", "ssp-shpjegim": "skenaret", "ssp-urbanizimi": "analysis", "ssp-perqendrimi": "analysis"};
-  location.replace(new URL("../" + location.search + "#" + (Object.hasOwn(aliases, anchor) ? aliases[anchor] : anchor || "analiza"), location.href));
+  location.replace(new URL("../observatori.html" + location.search + "#" + (Object.hasOwn(aliases, anchor) ? aliases[anchor] : anchor || "analiza"), location.href));
 </script>
-<p><a href="../#analiza">Hap faqen e Observatorit</a></p>
+<p><a href="../observatori.html#analiza">Hap faqen e Observatorit</a></p>
 </html>

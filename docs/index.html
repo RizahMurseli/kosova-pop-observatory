@@ -1,585 +1,444 @@
 <!doctype html>
-<html lang="sq" data-panel-base="data/panel/">
+<html lang="sq" data-bundle="gazeta-data.json">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Popullsia e Kosovës · Kosova Pop Observatory</title>
-<meta name="author" content="Rizah Murseli">
-<meta name="description" content="Atlasi, analizat dhe të dhënat e popullsisë së Kosovës nga WorldPop, FuturePop dhe ASK.">
-<link rel="preload" href="vendor/newsreader/latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="vendor/leaflet.css">
-<link rel="stylesheet" href="panel/tokens.css">
-<link rel="stylesheet" href="style.css?v=edition1">
-<link rel="stylesheet" href="panel/kp.css?v=edition1">
-<link rel="stylesheet" href="atlas/atlas.css?v=edition1">
-<link rel="stylesheet" href="edition.css?v=print2">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gazeta e Popullsisë — Kosova Pop Observatory</title>
+<meta name="claude:search" content="Faqe e parë gazete, e gjeneruar automatikisht nga të dhënat e popullsisë së Kosovës. Lexuesi zgjedh edicionin kombëtar, rajonal ose komunal dhe merr tituj, harta dhe grafikë të llogaritur nga WorldPop dhe Censusi 2024. Duket si një gazetë klasike me shumë kolona, e gatshme për printim A3.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/playfair-display@5/900.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/playfair-display@5/700-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/oswald@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/source-serif-4@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/source-serif-4@5/400-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/source-serif-4@5/700.css">
+<style>
+:root{--ink:#161616;--ink2:#444;--ink3:#777;--rule:#161616;--hair:#bdbdbd;--paper:#fbfaf6;--accent:#b3261e;--blue:#245aa8;
+  --head:"Source Serif 4",Georgia,serif;--disp:"Playfair Display",Georgia,serif;--cond:"Oswald","Arial Narrow",sans-serif;--body:"Source Serif 4",Georgia,serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:#e9e7e1;color:var(--ink)}
+.gz-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;padding:10px 14px;background:#1e1e1e;color:#eee;font:14px system-ui,sans-serif}
+.gz-bar select,.gz-bar button{font:inherit;padding:6px 10px;border-radius:6px;border:1px solid #555;background:#2b2b2b;color:#fff}
+.gz-bar button{cursor:pointer;background:#f2f2f2;color:#111;border-color:#f2f2f2}
+.gz-bar span{opacity:.75;font-size:12.5px}
+.gz-wrap{padding:24px 0 48px;overflow-x:auto}
+.gz-page{width:1200px;margin:0 auto;background:var(--paper);padding:26px 30px 22px;box-shadow:0 2px 18px rgba(0,0,0,.18);font-family:var(--body);font-size:13.4px;line-height:1.38}
+/* masthead */
+.gz-mast{display:grid;grid-template-columns:200px 1fr 220px;gap:18px;align-items:center}
+.gz-ear{border:1px solid var(--rule);padding:8px 10px;font-size:11.5px;line-height:1.35;min-height:84px}
+.gz-ear.l{display:flex;align-items:center;justify-content:center;text-align:center;font-style:italic;font-size:13px}
+.gz-ear.r{border:0;padding:0}
+.gz-ear h4{margin:0 0 3px;font:600 11.5px var(--cond);letter-spacing:.06em;text-transform:uppercase}
+.gz-ear b{font-weight:700}
+.gz-title{text-align:center}
+.gz-title h1{margin:0;font:900 74px/0.95 var(--disp);letter-spacing:-.01em;white-space:nowrap}
+.gz-title p{margin:4px 0 0;font:italic 13px var(--body);color:var(--ink2)}
+.gz-folio{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--rule);border-bottom:3px double var(--rule);margin-top:12px;padding:4px 2px;font-size:12px;letter-spacing:.02em;text-transform:uppercase}
+.gz-folio .ed{font-weight:700}
+/* grid */
+.gz-grid{display:grid;grid-template-columns:repeat(6,1fr);column-gap:0;margin-top:12px}
+.gz-c{padding:0 12px;border-left:1px solid var(--hair);min-width:0}
+.gz-c.first{border-left:0;padding-left:0}
+.gz-c.last{padding-right:0}
+.gz-row{grid-column:1/-1;border-top:1px solid var(--rule);margin:12px 0}
+.gz-row.thick{border-top:3px solid var(--rule)}
+/* headlines */
+.hl-caps{font:500 26px/1.08 var(--cond);text-transform:uppercase;text-align:center;margin:0 0 8px;letter-spacing:.005em}
+.hl-caps2{font:500 17px/1.15 var(--cond);text-transform:uppercase;text-align:center;margin:8px 0;padding-top:8px;border-top:1px solid var(--rule)}
+.hl-ital{font:700 italic 27px/1.08 var(--disp);text-align:center;margin:0 0 8px}
+.hl-lead{font:700 italic 40px/1.02 var(--disp);margin:0 0 10px;letter-spacing:-.01em}
+.hl-wide{font:400 31px/1.1 var(--head);margin:0 0 10px;text-align:center}
+.hl-sm{font:700 17px/1.2 var(--head);margin:0 0 4px}
+.deck{font:400 17px/1.25 var(--head);text-align:center;margin:8px 0}
+.deck.it{font-style:italic}
+.byline{font:700 10.5px var(--body);text-transform:uppercase;text-align:center;margin:8px 0;letter-spacing:.03em}
+.dek-rule{width:46%;margin:8px auto;border-top:1px solid var(--rule)}
+.txt p{margin:0 0 6px;text-align:justify;hyphens:auto;text-indent:1em}
+.txt p:first-child{text-indent:0}
+.txt.cols3{column-count:3;column-gap:22px;column-rule:1px solid var(--hair)}
+.txt.cols4{column-count:4;column-gap:22px;column-rule:1px solid var(--hair)}
+.cont{font-style:italic;font-size:11.5px;text-align:center;margin-top:6px;color:var(--ink2)}
+.num{font-variant-numeric:lining-nums tabular-nums}
+.credit{font:9.5px var(--cond);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);text-align:right;margin-top:3px}
+.src{font:9.5px var(--body);color:var(--ink3)}
+.cap-h{font:700 19px var(--head);margin:8px 0 3px}
+.cap{font-size:13.5px;color:var(--ink2);margin:0}
+.box{border:1px solid var(--rule);padding:8px 10px;margin:6px 0 10px}
+.box h5{margin:0 0 6px;font:600 12px var(--cond);text-transform:uppercase;letter-spacing:.08em;text-align:center;border-bottom:1px solid var(--rule);padding-bottom:5px}
+.kv{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted var(--hair);padding:2px 0;font-size:12.5px}
+.kv:last-child{border-bottom:0}
+.kv b{font-variant-numeric:tabular-nums}
+/* teasers */
+.gz-strip{display:grid;grid-template-columns:repeat(6,1fr);border-top:3px solid var(--rule);margin-top:14px;padding-top:10px}
+.gz-strip .gz-c{padding:0 10px}
+.kick{font:500 11px var(--cond);letter-spacing:.07em;text-transform:uppercase;color:var(--ink2);margin-bottom:4px}
+.big{font:900 34px/1 var(--disp);margin:2px 0 4px}
+.teaser p{margin:0;font-size:12.5px}
+.page-ref{font:500 10px var(--cond);letter-spacing:.06em;text-transform:uppercase;float:right;margin-top:3px}
+svg text{font-family:var(--body)}
+.ann{font:11px var(--body);fill:var(--ink)}
+.ann.b{font-weight:700}
+.ax text{font-size:10px;fill:var(--ink2)}
+.ax line,.ax path{stroke:#999}
+.gz-foot{display:flex;justify-content:space-between;border-top:1px solid var(--rule);margin-top:12px;padding-top:6px;font-size:10.5px;color:var(--ink2)}
+@media screen and (max-width:1240px){.gz-page{zoom:calc(100vw / 1250px)}}
+@page{size:297mm 420mm;margin:7mm}
+@media print{
+  html,body{background:#fff}
+  .gz-bar{display:none}
+  .gz-wrap{padding:0}
+  .gz-page{box-shadow:none;zoom:.73;width:1200px;margin:0 auto;background:#fff}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
 </head>
 <body>
-<a class="skip-link" href="#atlas" data-i18n="edition_skip">Kalo tek atlasi</a>
-<header class="edition-mast" id="ballina">
-  <div class="edition-topline">
-    <span>Kosova Pop Observatory <span class="edition-byline">· Rizah Murseli</span></span>
-    <div class="lang" aria-label="Gjuha / Language"><button type="button" data-lang="sq" aria-pressed="true">SQ</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
-  </div>
-  <h1 data-i18n="edition_title">Popullsia e Kosovës</h1>
-  <p class="edition-mast-deck" data-i18n="edition_deck">Ku jetojmë sot dhe si mund të ndryshojë popullsia deri më 2100?</p>
-</header>
-<nav class="edition-nav" aria-label="Rubrikat / Sections">
-  <a href="#atlas" data-i18n="t_atlas">Atlasi interaktiv</a>
-  <a href="#skenaret" data-i18n="edition_future">Skenarët 2100</a>
-  <a href="#analiza" data-i18n="t_analysis">Analiza</a>
-  <a href="#anim" data-i18n="t_anim">Animacion</a>
-  <a href="#tables" data-i18n="t_tables">Tabela</a>
-  <a href="#downloads" data-i18n="t_downloads">Shkarko</a>
-  <a href="#cilesia" data-i18n="edition_sources">Burimet</a>
-</nav>
-<main id="dash-root" class="edition-main">
-<div id="status" class="status" role="status"></div>
-<div class="edition-front">
-<section id="atlas" class="edition-section">
-  <div class="edition-section-head">
-    <div><p class="edition-kicker" data-i18n="t_atlas">Atlasi interaktiv</p><h2 class="edition-heading" data-i18n="edition_atlas">Ku jeton popullsia</h2>
-    <p class="edition-copy" data-i18n="edition_atlas_deck">Zgjidh një komunë, rajon ose qelizë për të parë treguesit dhe trendin.</p></div>
-    <a href="#map" data-i18n="edition_export_map">Harta për eksport dhe rasteri 100 m</a>
-  </div>
-  <div id="atlas-widget" class="atlas-widget layout">
+<div class="gz-bar">
+  <label>Edicioni <select id="ed"></select></label>
+  
+  <span>Çdo titull dhe shifër gjenerohet nga të dhënat. Zgjidhni komunën tuaj. Printimi A3 funksionon në versionin e GitHub Pages.</span>
+</div>
+<div class="gz-wrap"><div class="gz-page" id="page">
 
-  <aside class="sidebar">
-    <div class="search">
-      <label for="search" data-t="search">Gjej komunë ose rajon</label>
-      <input id="search" type="search" autocomplete="off" aria-controls="matches">
-      <div id="matches" class="matches" hidden></div>
-    </div>
-    <div class="controls">
-      <label><span data-t="dataset">Burimi</span><select id="dataset"></select></label>
-      <label><span data-t="year">Viti</span><select id="year"></select></label>
-      <label class="wide"><span data-t="metric">Treguesi</span><select id="metric"></select></label>
-    </div>
-    <section class="selection" aria-labelledby="place">
-      <div class="selection-top"><span id="selection-level"></span><button id="reset" type="button" data-t="reset">Krejt Kosova</button></div>
-      <h2 id="place">Kosova</h2>
-      <strong id="value">—</strong><div id="value-label"></div>
-      <dl class="facts"><div><dt data-t="population">Popullsia</dt><dd id="pop">—</dd></div><div><dt data-t="area">Sipërfaqja</dt><dd id="area">—</dd></div></dl>
-      <div class="trend"><span data-t="trend">Trendi i treguesit</span><canvas id="trend" role="img"></canvas><div id="trend-years"></div></div>
+  <header class="gz-mast">
+    <div class="gz-ear l">«Të dhëna të hapura<br>për vendime të mira»</div>
+    <div class="gz-title"><h1>Gazeta e Popullsisë</h1><p>Edicion i gjeneruar nga Kosova Pop Observatory · WorldPop · Censusi i ASK</p></div>
+    <div class="gz-ear r"><h4>Moti demografik</h4><div id="weather"></div></div>
+  </header>
+  <div class="gz-folio"><span id="folio-l"></span><span id="folio-c"></span><span class="ed" id="folio-ed"></span><span>Çmimi: 0,00 € · CC BY 4.0</span></div>
+
+  <main class="gz-grid">
+    <!-- col 1: census -->
+    <article class="gz-c first" style="grid-column:1;grid-row:1 / span 2">
+      <h2 class="hl-caps" id="cen-h"></h2>
+      <div class="dek-rule"></div>
+      <h3 class="hl-caps2" id="cen-h2"></h3>
+      <p class="deck" id="cen-deck"></p>
+      <p class="byline">Nga redaksia e të dhënave</p>
+      <div class="txt" id="cen-txt"></div>
+      <p class="cont">Vazhdon te Paneli › Cilësia</p>
+    </article>
+    <!-- col 2: education -->
+    <article class="gz-c" style="grid-column:2;grid-row:1 / span 2">
+      <h2 class="hl-ital" id="edu-h"></h2>
+      <p class="deck it" id="edu-deck"></p>
+      <div class="box" id="edu-box"></div>
+      <div class="txt" id="edu-txt"></div>
+      <p class="cont">Vazhdon te Paneli › Sektorët › Arsimi</p>
+    </article>
+    <!-- lead -->
+    <section class="gz-c last" style="grid-column:3 / span 4;grid-row:1">
+      <h2 class="hl-lead" id="lead-h"></h2>
+      <div id="lead-map"></div>
+      <div style="display:flex;justify-content:space-between;gap:12px"><span class="src" id="lead-src"></span><span class="credit">Kosova Pop Observatory / WorldPop Global2</span></div>
     </section>
-    <details class="method"><summary data-t="method">Burimet dhe metoda</summary><p data-t="methodText"></p><a id="release" data-t="download" href="#downloads">Shkarko të dhënat</a></details>
-  </aside>
-  <section class="map-shell" aria-label="Atlas">
-    <div id="atlasMap"></div>
-    <div class="layers" aria-label="Shtresa / Layer">
-      <button type="button" data-layer="municipalities" data-t="municipalities">Komunat</button>
-      <button type="button" data-layer="regions" data-t="regions">Rajonet</button>
-      <button type="button" data-layer="hex" data-t="hex">Hex 1 km²</button>
-    </div>
-    <p id="notice" role="status"></p>
-    <div class="legend" id="legend"><strong id="legend-title"></strong><div id="legend-bins"></div><small id="legend-note"></small></div>
-  </section>
+    <!-- lead text -->
+    <article class="gz-c" style="grid-column:3 / span 3;grid-row:2;border-top:1px solid var(--rule);padding-top:10px;margin-top:10px">
+      <h2 class="hl-wide" id="lead2-h"></h2>
+      <div class="txt cols3" id="lead-txt"></div>
+    </article>
+    <!-- col 6: scenarios -->
+    <article class="gz-c last" style="grid-column:6;grid-row:2 / span 2;border-top:1px solid var(--rule);padding-top:10px;margin-top:10px">
+      <h2 class="hl-ital" style="font-size:22px" id="scn-h"></h2>
+      <div id="scn-chart"></div>
+      <div class="box" id="scn-box"></div>
+      <div class="txt" id="scn-txt"></div>
+    </article>
+    <!-- row 3: ageing -->
+    <article class="gz-c first" style="grid-column:1 / span 2;grid-row:3;border-top:3px solid var(--rule);padding-top:10px;margin-top:12px">
+      <h2 class="hl-ital" style="text-align:left" id="age-h"></h2>
+      <p class="deck it" style="text-align:left" id="age-deck"></p>
+      <div id="age-pyr"></div>
+      <div class="txt" id="age-txt" style="column-count:2;column-gap:18px;column-rule:1px solid var(--hair)"></div>
+    </article>
+    <!-- row 3: degurba photo -->
+    <figure class="gz-c" style="grid-column:3 / span 3;grid-row:3;margin:12px 0 0;border-top:1px solid var(--rule);padding-top:10px">
+      <div id="deg-map"></div>
+      <div class="credit">DEGURBA (Eurostat/OKB) në rrjetën 1 km · llogaritje e Kosova Pop Observatory</div>
+      <figcaption><p class="cap-h" id="deg-h"></p><p class="cap" id="deg-cap"></p></figcaption>
+    </figure>
+    <!-- row 4: land -->
+    <article style="grid-column:1 / span 6;grid-row:4;border-top:1px solid var(--rule);margin-top:14px;padding-top:10px">
+      <h2 class="hl-lead" style="text-align:center;font-size:34px" id="land-h"></h2>
+      <div style="display:grid;grid-template-columns:3fr 1fr;gap:0">
+        <div class="txt cols4" style="padding-right:14px" id="land-txt"></div>
+        <aside class="gz-c last"><div class="box"><h5>Shënim i redaksisë</h5><div class="txt" id="note-txt"></div></div></aside>
+      </div>
+    </article>
+  </main>
 
-  </div>
-</section>
-<aside class="edition-briefs" aria-label="Në këtë botim / In this edition">
-  <article class="edition-brief">
-    <p class="edition-kicker" data-i18n="edition_future">Skenarët 2100</p>
-    <h2 data-i18n="print_future_head">Pesë skenarë për një vend</h2>
-    <p class="edition-copy" data-i18n="print_future_copy">Projeksionet e FuturePop ndjekin pesë rrugë të mundshme të zhvillimit. Shih si ndryshojnë popullsia kombëtare dhe përqendrimi urban me secilin skenar.</p>
-    <a href="#skenaret" data-i18n="print_future_link">Krahaso skenarët →</a>
-  </article>
-  <article class="edition-brief">
-    <p class="edition-kicker" data-i18n="edition_age">Mosha dhe gjinia</p>
-    <h2 data-i18n="print_age_head">Si ndryshon struktura e popullsisë?</h2>
-    <p class="edition-copy" data-i18n="print_age_copy">Krahaso piramidat e moshës sipas komunës dhe vitit. Ndiq veçmas fëmijët, popullsinë në moshë pune dhe banorët mbi 65 vjeç.</p>
-    <a href="#mosha" data-i18n="print_age_link">Shih piramidat →</a>
-  </article>
-  <article class="edition-brief">
-    <p class="edition-kicker">ASK · WorldPop</p>
-    <h2 data-i18n="print_census_head">Kur censusi dhe modeli japin shifra të ndryshme</h2>
-    <p class="edition-copy" data-i18n="print_census_copy">Krahaso regjistrimin e vitit 2024 me vlerësimin e WorldPop për të njëjtin vit, komunë për komunë.</p>
-    <a href="#cilesia" data-i18n="print_census_link">Shih dallimet dhe burimet →</a>
-  </article>
-</aside>
-</div>
-<section id="overview" aria-label="Përmbledhje / Overview">
-  <h2 class="edition-kicker" data-i18n="print_key_figures">Popullsia në shifra</h2>
-  <div id="kpis" class="kpis"></div>
-</section>
-<section id="skenaret" class="edition-section">
-<h2 class="edition-heading" data-i18n="edition_future">Skenarët 2100</h2>
-<div class="card">
-    <div class="card-h"><h2 data-i18n="nat_trend">Popullsia e Kosovës, 2015–2100</h2>
-      <div class="actions"><button class="btn sm" data-export-chart="chNat">PNG</button><button class="btn sm" data-export-csv="nat">CSV</button></div></div>
-    <div class="chart tall"><canvas id="chNat"></canvas></div>
-    <p class="note" data-i18n="nat_note">Global2 (2015–2030) është vlerësimi aktual i WorldPop; FuturePop SSP1–5 (2025–2100) janë skenarë të ardhshëm të harmonizuar me Global2.</p>
-  </div>
-  <details class="edition-drawer"><summary data-i18n="ssp_expl_h">Çfarë janë skenarët SSP?</summary><div class="ssp-grid" id="sspExplain"></div></details>
-  <details id="analysis" class="edition-drawer"><summary data-i18n="edition_explore_scenarios">Krahaso skenarët dhe ndryshimet në territor</summary>
-<div class="card">
-    <div class="card-h"><h2 data-i18n="an_ssp">Krahasimi i skenarëve</h2><div class="actions"><button class="btn sm" data-export-csv="sspcmp">CSV</button></div></div>
-    <div class="controls"><label><span data-i18n="unit">Njësia</span><select id="anUnit"></select></label></div>
-    <div class="tablewrap"><table id="anSsp"></table></div>
-    <div class="chart"><canvas id="chFan"></canvas></div>
-  </div>
-  <div class="card">
-    <div class="card-h"><h2 data-i18n="an_hot">Zonat e rritjes dhe rënies (rrjetë 1 km)</h2><div class="actions"><button class="btn sm" data-export-csv="hot">CSV</button><button class="btn sm" id="hotPng">PNG</button></div></div>
-    <div class="controls">
-      <label><span data-i18n="series">Seria</span><select id="hSeries"></select></label>
-      <label><span data-i18n="from">Nga</span><select id="hFrom"></select></label>
-      <label><span data-i18n="to">Deri</span><select id="hTo"></select></label>
-    </div>
-    <div class="split">
-      <canvas id="hCanvas" width="700" height="700"></canvas>
-      <div class="tablewrap short"><table id="hTable"></table></div>
-    </div>
-  </div>
-  <div class="card">
-    <div class="card-h"><h2 data-i18n="an_conc">Përqendrimi i popullsisë</h2><div class="actions"><button class="btn sm" data-export-chart="chConc">PNG</button></div></div>
-    <div class="controls"><label><span data-i18n="series">Seria</span><select id="kSeries"></select></label></div>
-    <div class="chart"><canvas id="chConc"></canvas></div>
-    <p class="note" data-i18n="conc_note">Sa përqind e popullsisë jeton në X% më të dendur të territorit (qelizat 1 km). Lakorja më e lartë = përqendrim më i madh urban.</p>
-  </div>
-  </details>
-  <div class="kp edition-analysis" lang="sq">
-  <div class='kp-grid2'>
-    <div class='kp-card' id='ssp-urbanizimi' data-embeddable>
-      <h3 class='kp-h2'>Pjesa e popullsisë në qendra urbane (%)</h3>
-      <p class='kp-note'>Klasifikimi DEGURBA i llogaritur për çdo vit dhe skenar në rrjetën 1 km.</p>
-      <div class='kp-chart' data-draw='scenmetric' data-src='degurba' data-field='pjesa_pct' data-filter='kodi=30' data-source='degurba' role='img' aria-label='Pjesa në qendra urbane sipas skenarit'></div>
-    </div>
-    <div class='kp-card' id='ssp-perqendrimi' data-embeddable>
-      <h3 class='kp-h2'>Territori ku jeton gjysma e popullsisë (%)</h3>
-      <p class='kp-note'>Sa më i vogël, aq më e përqendruar popullsia. FuturePop e përqendron fort popullsinë në qytete.</p>
-      <div class='kp-chart' data-draw='scenmetric' data-src='concentration' data-field='territori_per_50pct_pct' data-filter='' data-source='concentration' role='img' aria-label='Përqindja e territorit që mban 50% të popullsisë sipas skenarit'></div>
-    </div>
-  </div>
-  </div>
-</section>
-<section id="analiza" class="edition-section">
-<h2 class="edition-heading" data-i18n="t_analysis">Analiza</h2>
-  <nav class="edition-subnav" aria-label="Rubrikat analitike / Analysis sections">
-    <a href="#territori" data-i18n="edition_urban">Urbanizimi</a>
-    <a href="#krahaso" data-i18n="compare">Krahaso</a>
-    <a href="#mosha" data-i18n="edition_age">Mosha dhe gjinia</a>
-    <a href="#klasifikimet" data-i18n="edition_classes">Klasifikimet</a>
-    <a href="#sektoret" data-i18n="edition_sectors">Sektorët</a>
-  </nav>
-  <div class="kp edition-analysis" lang="sq">
-<section class='kp-sec' id='territori' aria-labelledby='titulli-territori'>
-  <h2 class='kp-section-title' id='titulli-territori'>Urbanizimi</h2>
-  <div class='edition-degurba'>
-  <div class='kp-card' id='harta-degurba' data-embeddable>
-    <div class='kp-cardhead'>
-      <h3 class='kp-h2'>Shkalla e urbanizimit (DEGURBA) në rrjetën 1 km</h3>
-      <label class='kp-lbl'>Viti / skenari
-        <select class='dash-select kp-ctl' data-key='gridKey' data-redraw='grid gridshare' aria-label='Viti dhe skenari i rrjetës'>
-          <option value='Global2 2015'>2015 · Global2</option>
-          <option value='Global2 2020'>2020 · Global2</option>
-          <option value='Global2 2025' selected>2025 · Global2</option>
-          <option value='Global2 2030'>2030 · Global2</option>
-          <option value='SSP2 2050'>2050 · SSP2</option>
-          <option value='SSP2 2100'>2100 · SSP2</option>
-        </select>
-      </label>
-    </div>
-    <p class='kp-note'>Metoda e Eurostat / OKB (2020): qendër urbane = qeliza fqinje me ≥ 1 500 banorë/km² dhe ≥ 50 000 banorë gjithsej; grumbull urban = ≥ 300/km² dhe ≥ 5 000; fshat = ≥ 300/km² dhe 500–4 999; rurale me dendësi të ulët = ≥ 50/km².</p>
-    <div class='kp-grid-map'>
-      <div class='kp-map' data-draw='grid' data-source='grid geo' role='group' aria-label='Hartë e klasave DEGURBA në rrjetën 1 km'></div>
-      <div class='kp-legend-tbl' data-draw='gridshare' data-source='degurba'></div>
-    </div>
-  </div>
-  </div>
-</section>
-<section class='kp-sec' id='krahaso' aria-labelledby='titulli-krahaso'>
-  <h2 class='kp-section-title' id='titulli-krahaso'>Krahaso komunat dhe rajonet</h2>
-  <div class='kp-card' id='krahasimi-zgjedhje'>
-    <div class='kp-ctls kp-ctls-wide'>
-      <label class='kp-lbl'><span class='kp-dot kp-c0'></span>Njësia A <select class='dash-select' data-draw='unitsel' data-key='cmpA' data-redraw='cmpline cmptable rank' aria-label='Njësia A'></select></label>
-      <label class='kp-lbl'><span class='kp-dot kp-c1'></span>Njësia B <select class='dash-select' data-draw='unitsel' data-key='cmpB' data-redraw='cmpline cmptable rank' aria-label='Njësia B'></select></label>
-      <label class='kp-lbl'><span class='kp-dot kp-c2'></span>Njësia C <select class='dash-select' data-draw='unitsel' data-key='cmpC' data-redraw='cmpline cmptable rank' aria-label='Njësia C'></select></label>
-      <label class='kp-lbl'>Treguesi
-        <select class='dash-select kp-ctl' data-key='cmpMetric' data-redraw='cmpline rank' aria-label='Treguesi i krahasimit'>
-          <option value='popullsia' selected>Popullsia</option>
-          <option value='ndryshimi_nga_2015_pct'>Ndryshimi nga 2015 (%)</option>
-          <option value='dendesia'>Dendësia (banorë/km²)</option>
-          <option value='mosha_mesatare'>Mosha mesatare</option>
-          <option value='p0_14_pct'>0–14 vjeç (%)</option>
-          <option value='p65_pct'>65+ vjeç (%)</option>
-          <option value='varesia_totale'>Raporti i varësisë</option>
-          <option value='indeksi_plakjes'>Indeksi i plakjes</option>
-          <option value='raporti_gjinor'>Meshkuj për 100 femra</option>
-          <option value='m2_banuar_per_banor'>Sipërfaqe e banuar për banor (m²)</option>
-        </select>
-      </label>
-      <label class='kp-lbl'>Viti i tabelës dhe renditjes
-        <select class='dash-select kp-ctl' data-key='rankYear' data-redraw='cmptable rank' aria-label='Viti'>
-          <option>2015</option><option>2016</option><option>2017</option><option>2018</option><option>2019</option><option>2020</option><option>2021</option><option>2022</option><option>2023</option><option>2024</option><option selected>2025</option><option>2026</option><option>2027</option><option>2028</option><option>2029</option><option>2030</option>
-        </select>
-      </label>
-    </div>
-  </div>
-  <div class='kp-card' id='krahasimi-trendi' data-embeddable>
-    <h3 class='kp-h2'>Trendi 2015–2030 për tre njësitë</h3>
-    <div class='kp-chart' data-draw='cmpline' data-source='indicators' role='img' aria-label='Krahasim i trendit të treguesit për tri njësi'></div>
-  </div>
-  <div class='kp-card' id='krahasimi-tabela' data-embeddable>
-    <h3 class='kp-h2'>Profili krahasues</h3>
-    <div class='kp-tblwrap' data-draw='cmptable' data-source='indicators'></div>
-  </div>
-  <div class='kp-card' id='renditja' data-embeddable>
-    <h3 class='kp-h2'>Renditja e 38 komunave</h3>
-    <p class='kp-note'>Komunat e zgjedhura dalin me ngjyrë. Vija e ndërprerë = vlera kombëtare.</p>
-    <div class='kp-chart' data-draw='rank' data-source='indicators' role='img' aria-label='Renditja e komunave sipas treguesit'></div>
-  </div>
-</section>
-<section class='kp-sec' id='mosha' aria-labelledby='titulli-mosha'>
-  <h2 class='kp-section-title' id='titulli-mosha'>Mosha dhe gjinia</h2>
-  <div class='kp-card' id='mosha-zgjedhje'>
-    <div class='kp-ctls kp-ctls-wide'>
-      <label class='kp-lbl'>Njësia <select class='dash-select' data-draw='unitsel' data-key='ageUnit' data-redraw='pyr agelines agecards' aria-label='Njësia'></select></label>
-      <label class='kp-lbl'><span class='kp-sw kp-sw-out'></span>Viti i krahasimit
-        <select class='dash-select kp-ctl' data-key='ageA' data-redraw='pyr agecards' aria-label='Viti i krahasimit'>
-          <option selected>2015</option><option>2016</option><option>2017</option><option>2018</option><option>2019</option><option>2020</option><option>2021</option><option>2022</option><option>2023</option><option>2024</option><option>2025</option><option>2026</option><option>2027</option><option>2028</option><option>2029</option><option>2030</option>
-        </select>
-      </label>
-      <label class='kp-lbl'><span class='kp-sw kp-sw-fill'></span>Viti kryesor
-        <select class='dash-select kp-ctl' data-key='ageB' data-redraw='pyr agecards' aria-label='Viti kryesor'>
-          <option>2015</option><option>2016</option><option>2017</option><option>2018</option><option>2019</option><option>2020</option><option>2021</option><option>2022</option><option>2023</option><option>2024</option><option>2025</option><option>2026</option><option>2027</option><option>2028</option><option>2029</option><option selected>2030</option>
-        </select>
-      </label>
-    </div>
-  </div>
-  <div class='kp-grid2'>
-    <div class='kp-card' id='piramida' data-embeddable>
-      <h3 class='kp-h2'>Piramida e moshës (% e totalit)</h3>
-      <p class='kp-note'>Shiritat = viti kryesor; konturi = viti i krahasimit. Majtas meshkujt, djathtas femrat.</p>
-      <div class='kp-chart kp-tall' data-draw='pyr' data-source='pyramids' role='img' aria-label='Piramida e moshës sipas gjinisë për dy vite'></div>
-    </div>
-    <div class='kp-card' id='mosha-grupet' data-embeddable>
-      <h3 class='kp-h2'>Grupet funksionale të moshës (viti kryesor)</h3>
-      <p class='kp-note'>Ndryshimi krahasohet me vitin e krahasimit.</p>
-      <div class='kp-agecards' data-draw='agecards' data-source='indicators'></div>
-    </div>
-  </div>
-  <div class='kp-card' id='plakja' data-embeddable>
-    <h3 class='kp-h2'>Varësia dhe plakja 2015–2030</h3>
-    <p class='kp-note'>Varësia rinore = 0–14 për 100 në moshë 15–64; varësia e pleqërisë = 65+ për 100 në moshë 15–64; indeksi i plakjes = 65+ për 100 fëmijë 0–14 (mbi 100 do të thotë më shumë të moshuar se fëmijë).</p>
-    <div class='kp-chart' data-draw='agelines' data-source='indicators' role='img' aria-label='Varësia rinore, varësia e pleqërisë dhe indeksi i plakjes ndër vite'></div>
-  </div>
-</section>
-<section class='kp-sec' id='klasifikimet' aria-labelledby='titulli-klasifikimet'>
-  <h2 class='kp-section-title' id='titulli-klasifikimet'>Klasifikimet standarde</h2>
-  <div class='kp-card' id='klasifikimi-shperndarja' data-embeddable>
-    <div class='kp-cardhead'>
-      <h3 class='kp-h2'>Si ndahen 38 komunat sipas çdo standardi</h3>
-      <label class='kp-lbl'>Klasifikimi
-        <select class='dash-select kp-ctl' data-key='classKey' data-redraw='classdist' aria-label='Klasifikimi'>
-          <option value='degurba_2025' selected>DEGURBA niveli 1 (Eurostat/OKB)</option>
-          <option value='klasa_madhesise'>Madhësia e komunës</option>
-          <option value='klasa_dendesise'>Dendësia e popullsisë</option>
-          <option value='klasa_rritjes'>Dinamika 2015–2025</option>
-          <option value='faza_plakjes_OKB'>Faza e plakjes (OKB)</option>
-          <option value='tipi_sundbarg'>Tipi i strukturës (Sundbärg)</option>
-          <option value='sdg1131_klasa'>SDG 11.3.1 – përdorimi i tokës</option>
-          <option value='rajoni'>Rajoni</option>
-        </select>
-      </label>
-    </div>
-    <div class='kp-chart' data-draw='classdist' data-source='class_dist' role='img' aria-label='Numri i komunave dhe popullsia sipas klasës'></div>
-  </div>
+  <section class="gz-strip" id="strip"></section>
+  <footer class="gz-foot"><span id="foot-l"></span><span>Burimet: WorldPop Global2 R2025A &amp; FuturePop R2026A (CC BY 4.0) · ASK, Censusi 2011 &amp; 2024 · geoBoundaries · DEGURBA (Eurostat/OKB 2020)</span></footer>
+</div></div>
 
-  <div class='kp-card' id='tabela-klasifikimeve' data-embeddable>
-    <div class='kp-cardhead'>
-      <h3 class='kp-h2'>Tabela e plotë e klasifikimeve (2025)</h3>
-      <label class='kp-lbl'>Kërko <input type='search' class='kp-input kp-ctl' data-key='q' data-redraw='classtable' placeholder='komuna ose klasa…' aria-label='Kërko në tabelë'></label>
-    </div>
-    <p class='kp-note'>Klikoni titullin e kolonës për ta renditur.</p>
-    <div class='kp-tblwrap kp-tblscroll' data-draw='classtable' data-source='classes'></div>
-  </div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+(function(){
+const loc=d3.formatLocale({decimal:',',thousands:'.',grouping:[3],currency:['','€'],minus:'−'});
+const fI=loc.format(',.0f'),f1=loc.format(',.1f'),f2=loc.format(',.2f');
+const pc=v=>(v>0?'+':v<0?'−':'')+f1(Math.abs(v))+'%';
+const sh=v=>Math.abs(v)>=1e6?f2(v/1e6)+' mln':Math.abs(v)>=1e4?f1(v/1e3)+' mijë':fI(v);
+const $=id=>document.getElementById(id);
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
+const paras=(id,arr)=>{const t=$(id);t.replaceChildren(...arr.filter(Boolean).map(s=>el('p','',s)));};
+const MON=['janar','shkurt','mars','prill','maj','qershor','korrik','gusht','shtator','tetor','nëntor','dhjetor'];
+const DAY=['e diel','e hënë','e martë','e mërkurë','e enjte','e premte','e shtunë'];
 
-  <div class='kp-card' id='standardet'>
-    <h3 class='kp-h2'>Standardet e zbatuara</h3>
-    <details class='kp-det'><summary>DEGURBA – shkalla e urbanizimit (Eurostat, OKB, FAO, ILO, OECD, Banka Botërore 2020)</summary>
-      <p>Metoda zyrtare e miratuar nga Komisioni Statistikor i OKB-së (2020). <b>Niveli 2 i qelizave:</b> qendër urbane (30), grumbull urban i dendur (23), grumbull urban gjysmë i dendur (22), periurban/suburban (21), fshat (13), rurale me dendësi të ulët (12), rurale me dendësi shumë të ulët (11). <b>Niveli 1 i komunave:</b> qytet nëse ≥ 50% e banorëve jetojnë në qendër urbane; zonë rurale nëse ≥ 50% jetojnë në qeliza rurale; përndryshe qytet i vogël / periferi. Kodet dhe ngjyrat ndjekin GHS-SMOD të Komisionit Evropian. <i>Përafrim:</i> rrjeta e WorldPop është 30″ (≈ 0,63 km²), jo 1 km² me sipërfaqe të barabartë; pragjet e dendësisë llogariten me sipërfaqen reale të çdo qelize.</p></details>
-    <details class='kp-det'><summary>Madhësia dhe dendësia e komunës</summary>
-      <p>Klasat e madhësisë ndjekin praktikën e Eurostat për njësitë lokale (LAU): &lt; 5 mijë, 5–10, 10–20, 20–50, 50–100, ≥ 100 mijë banorë. Klasat e dendësisë përdorin pragjet e DEGURBA: 50, 300 dhe 1 500 banorë/km², plus 100/km² (pragu i OECD për rajonet kryesisht rurale).</p></details>
-    <details class='kp-det'><summary>Dinamika e popullsisë</summary>
-      <p>Norma mesatare vjetore e rritjes (CAGR) 2015–2025: rënie e fortë ≤ −1%, rënie −1 deri −0,25%, stabile ±0,25%, rritje 0,25–1%, rritje e fortë &gt; 1%.</p></details>
-    <details class='kp-det'><summary>Faza e plakjes (OKB / OBSH)</summary>
-      <p>Sipas pjesës 65+: shoqëri e re &lt; 7%, shoqëri në plakje 7–14%, shoqëri e plakur 14–21%, super e plakur ≥ 21%. Plotësohet me indeksin e plakjes, varësinë e pleqërisë dhe moshën mediane (e interpoluar brenda grupmoshave pesëvjeçare).</p></details>
-    <details class='kp-det'><summary>Tipi i strukturës së moshës (Sundbärg)</summary>
-      <p>Pjesët 0–14 / 15–49 / 50+ krahasohen me tre tipat klasikë: progresive (40/50/10), stacionare (26,5/50,5/23), regresive (20/50/30). Zgjidhet tipi më i afërt (distanca euklidiane).</p></details>
-    <details class='kp-det'><summary>SDG 11.3.1 – raporti i konsumit të tokës ndaj rritjes së popullsisë (UN-Habitat)</summary>
-      <p>LCR = ln(Urb<sub>2025</sub>/Urb<sub>2015</sub>)/10; PGR = ln(Pop<sub>2025</sub>/Pop<sub>2015</sub>)/10; raporti = LCR/PGR. Kur popullsia bie por sipërfaqja e banuar rritet, raporti del negativ dhe interpretohet si «zgjerim urban me popullsi në rënie». <i>Përafrim:</i> «sipërfaqja e banuar» këtu janë qelizat 100 m me popullsi sipas WorldPop, jo gjurmët e ndërtesave.</p></details>
-    <details class='kp-det'><summary>Grupmoshat funksionale</summary>
-      <p>0–4 (kujdesi i hershëm, ISCED 0), 5–14 (arsimi fillor dhe i mesëm i ulët, ISCED 1–2), 15–19 (arsimi i mesëm i lartë, ISCED 3), 15–24 (të rinjtë, OKB), 15–64 (mosha e punës, ILO/Eurostat), gra 15–49 (mosha riprodhuese, OBSH), 65+ dhe 80+ (pensionet dhe kujdesi afatgjatë).</p></details>
-    <details class='kp-det'><summary>Përqendrimi hapësinor</summary>
-      <p>Koeficienti Gini mbi të gjitha qelizat 1 km, pjesa e territorit që mban 50% dhe 90% të popullsisë, dhe pjesa e popullsisë në 1% më të dendur të qelizave.</p></details>
-  </div>
-</section>
-<section class='kp-sec' id='sektoret' aria-labelledby='titulli-sektoret'>
-  <h2 class='kp-section-title' id='titulli-sektoret'>Përdorimi sipas sektorëve</h2>
-  <div class='kp-card' id='sektoret-zgjedhje'>
-    <div class='kp-cardhead'>
-      <h3 class='kp-h2'>Për çka shërbejnë këto të dhëna, fushë për fushë</h3>
-      <label class='kp-lbl'>Shifrat për <select class='dash-select' data-draw='unitsel' data-key='secUnit' data-redraw='sec' aria-label='Njësia'></select></label>
-    </div>
-    <p class='kp-note'>Çdo kartelë tregon pyetjet që i përgjigjen të dhënat, treguesit dhe standardin përkatës, dhe shifrat e njësisë së zgjedhur për 2025 me ndryshimin deri 2030.</p>
-  </div>
-  <div class='kp-sectors'>
-    <article class='kp-card kp-secc' id='sek-arsimi'>
-      <h4 class='kp-h3'>Arsimi</h4>
-      <p class='kp-q'>Sa nxënës do të ketë çdo komunë? Ku duhen shkolla, ku duhen bashkuar klasat? Sa kopshte?</p>
-      <div class='kp-secv' data-draw='sec' data-fields='n0_4 n5_14 n15_19' data-source='changes'></div>
-      <p class='kp-std'>Standardi: ISCED 0–3 · DEGURBA për rrjetin shkollor rural · rrjeta 100 m për distancat deri te shkolla</p>
-    </article>
-    <article class='kp-card kp-secc' id='sek-shendetesia'>
-      <h4 class='kp-h3'>Shëndetësia &amp; kujdesi afatgjatë</h4>
-      <p class='kp-q'>Sa mjekë familjarë, shtretër geriatrikë, shërbime maternitetit? Ku rritet më shpejt kërkesa e të moshuarve?</p>
-      <div class='kp-secv' data-draw='sec' data-fields='n65 n80 gra_15_49' data-source='changes'></div>
-      <p class='kp-std'>Standardi: grupmoshat e OBSH · faza e plakjes OKB · mbulimi brenda 1 km nga rrjeta 1 km</p>
-    </article>
-    <article class='kp-card kp-secc' id='sek-sociale'>
-      <h4 class='kp-h3'>Mbrojtja sociale &amp; pensionet</h4>
-      <p class='kp-q'>Sa pensionistë për çdo person në moshë pune? Si ndryshon presioni mbi skemat sociale?</p>
-      <div class='kp-secv' data-draw='sec' data-fields='n65 n15_64' data-source='changes'></div>
-      <p class='kp-std'>Standardi: raporti i varësisë së pleqërisë (Eurostat demo_pjanind) · skenarët SSP për testim afatgjatë</p>
-    </article>
-    <article class='kp-card kp-secc' id='sek-puna'>
-      <h4 class='kp-h3'>Tregu i punës &amp; ekonomia</h4>
-      <p class='kp-q'>Sa i madh është fondi i punës? Sa të rinj hyjnë çdo vit në tregun e punës? Ku ka rënie të fuqisë punëtore?</p>
-      <div class='kp-secv' data-draw='sec' data-fields='n15_64 n15_24' data-source='changes'></div>
-      <p class='kp-std'>Standardi: ILO/Eurostat 15–64 · të rinjtë 15–24 (OKB) · baza për normat NEET dhe punësimit</p>
-    </article>
-    <article class='kp-card kp-secc' id='sek-planifikimi'>
-      <h4 class='kp-h3'>Planifikimi hapësinor &amp; strehimi</h4>
-      <p class='kp-q'>Ku zgjerohet vendbanimi pa rritje popullsie? Sa tokë konsumohet për banor? Ku duhet densifikim?</p>
-      <div class='kp-secv' data-draw='sec' data-fields='popullsia' data-source='changes'></div>
-      <p class='kp-std'>Standardi: SDG 11.3.1 (UN-Habitat) · DEGURBA · dendësia · m² të banuara për banor (te «Klasifikimet»)</p>
-    </article>
-    <article class='kp-card kp-secc' id='sek-infra'>
-      <h4 class='kp-h3'>Infrastruktura: ujë, energji, transport</h4>
-      <p class='kp-q'>Si dimensionohen rrjetet për 2050? Sa banorë mbulon një linjë autobusi apo një stacion pompimi?</p>
-      <div class='kp-secv' data-draw='sec' data-fields='popullsia n15_64' data-source='changes'></div>
-      <p class='kp-std'>Standardi: rrjeta 1 km dhe 100 m · skenarët SSP2 (bazë) dhe SSP3/SSP1 (kufijtë) për dimensionim</p>
-    </article>
-    <article class='kp-card kp-secc' id='sek-emergjenca'>
-      <h4 class='kp-h3'>Mbrojtja civile &amp; emergjencat</h4>
-      <p class='kp-q'>Sa njerëz jetojnë në zona përmbytjeje, rrëshqitjeje apo afër burimeve të rrezikut? Sa janë më të cenueshëm?</p>
-      <div class='kp-secv' data-draw='sec' data-fields='n80 n0_4' data-source='changes'></div>
-      <p class='kp-std'>Standardi: Korniza e Sendait (ekspozimi i popullsisë) · mbivendosje e rrjetës 100 m me hartat e rrezikut</p>
-    </article>
-    <article class='kp-card kp-secc' id='sek-mjedisi'>
-      <h4 class='kp-h3'>Mjedisi &amp; klima</h4>
-      <p class='kp-q'>Si ndryshojnë emetimet, mbetjet dhe kërkesa për ujë sipas skenarëve? Sa njerëz ekspozohen ndaj nxehtësisë urbane?</p>
-      <div class='kp-secv' data-draw='sec' data-fields='popullsia' data-source='changes'></div>
-      <p class='kp-std'>Standardi: SSP të IPCC AR6 · përqendrimi urban (DEGURBA) · SDG 11.6</p>
-    </article>
-    <article class='kp-card kp-secc' id='sek-financat'>
-      <h4 class='kp-h3'>Financat publike komunale</h4>
-      <p class='kp-q'>Si ndikon ndryshimi i popullsisë në grantet që bazohen në numrin e banorëve dhe nxënësve? Cilat komuna humbin bazën fiskale?</p>
-      <div class='kp-secv' data-draw='sec' data-fields='popullsia n5_14' data-source='changes'></div>
-      <p class='kp-std'>Standardi: klasat e madhësisë LAU · <i>për formula zyrtare përdoret Censusi i ASK, jo ky model</i></p>
-    </article>
-    <article class='kp-card kp-secc' id='sek-biznesi'>
-      <h4 class='kp-h3'>Biznesi, tregu &amp; investimet</h4>
-      <p class='kp-q'>Sa i madh është tregu lokal? Ku rritet konsumi? Ku hapet një dyqan, bankë apo klinikë private?</p>
-      <div class='kp-secv' data-draw='sec' data-fields='popullsia n15_24 n65' data-source='changes'></div>
-      <p class='kp-std'>Standardi: klasat e rritjes · DEGURBA (qendra urbane) · zona kapjeje nga rrjeta 1 km</p>
-    </article>
-    <article class='kp-card kp-secc' id='sek-rurale'>
-      <h4 class='kp-h3'>Bujqësia &amp; zhvillimi rural</h4>
-      <p class='kp-q'>Cilat fshatra zbrazen? Ku mbetet fuqi punëtore për bujqësi? Ku duhet shërbimi i lëvizshëm?</p>
-      <div class='kp-secv' data-draw='sec' data-fields='n15_64 n65' data-source='changes'></div>
-      <p class='kp-std'>Standardi: DEGURBA (zona rurale, fshatra) · tipologjia urban-rural e Eurostat</p>
-    </article>
-    <article class='kp-card kp-secc' id='sek-digjitale'>
-      <h4 class='kp-h3'>Telekomunikacioni &amp; shërbimet digjitale</h4>
-      <p class='kp-q'>Sa banorë mbulon një antenë? Cilat qeliza të banuara mbeten pa mbulim? Ku ka kërkesë për fibër?</p>
-      <div class='kp-secv' data-draw='sec' data-fields='popullsia' data-source='changes'></div>
-      <p class='kp-std'>Standardi: mbulimi i popullsisë sipas ITU · qelizat 1 km / 100 m të banuara</p>
-    </article>
-    <article class='kp-card kp-secc' id='sek-statistika'>
-      <h4 class='kp-h3'>Statistika, kërkimi &amp; donatorët</h4>
-      <p class='kp-q'>Si i plotëson modeli vitet mes censuseve? Ku është i pasigurt? Si raportohen treguesit SDG?</p>
-      <div class='kp-secv' data-draw='sec' data-fields='popullsia gra_15_49' data-source='changes'></div>
-      <p class='kp-std'>Standardi: SDG 1.1, 11.3.1 · validim me Censusin 2024 · licenca CC BY 4.0 (WorldPop)</p>
-    </article>
-  </div>
-</section>
-  </div>
-</section>
-<section class="edition-section" id="tools">
-<h2 class="edition-heading" data-i18n="edition_tools">Punëtoria e të dhënave</h2>
-<details class="edition-drawer" id="map"><summary data-i18n="edition_export_map">Harta për eksport dhe rasteri 100 m</summary>
-<div class="controls">
-    <label><span data-i18n="layer">Shtresa</span>
-      <select id="mLayer">
-        <option value="muni" data-i18n="l_muni">Komunat</option>
-        <option value="region" data-i18n="l_region">Rajonet</option>
-        <option value="grid" data-i18n="l_grid">Rrjetë 1 km</option>
-        <option value="r100" data-i18n="l_r100">Raster 100 m</option>
-      </select></label>
-    <label><span data-i18n="series">Seria</span><select id="mSeries"></select></label>
-    <label><span data-i18n="metric">Treguesi</span>
-      <select id="mMetric">
-        <option value="pop" data-i18n="m_pop">Popullsia</option>
-        <option value="dens" data-i18n="m_dens">Dendësia (banorë/km²)</option>
-        <option value="chg" data-i18n="m_chg">Ndryshimi % nga viti bazë</option>
-        <option value="chgabs" data-i18n="m_chgabs">Ndryshimi absolut</option>
-        <option value="old" data-i18n="m_old">Mosha 65+ (%)</option>
-        <option value="young" data-i18n="m_young">Mosha 0–14 (%)</option>
-        <option value="work" data-i18n="m_work">Mosha 15–64 (%)</option>
-        <option value="dep" data-i18n="m_dep">Raporti i varësisë</option>
-        <option value="sexr" data-i18n="m_sexr">Meshkuj për 100 femra</option>
-      </select></label>
-    <label class="grow"><span><span data-i18n="year">Viti</span>: <b id="mYearLbl"></b></span><input type="range" id="mYear"></label>
-    <label id="mBaseWrap"><span data-i18n="base_year">Viti bazë</span><select id="mBase"></select></label>
-  </div>
-  <p class="note" id="mAgeNotice" hidden></p>
-  <div class="mapwrap"><div id="leaf"></div><div class="legend" id="mLegend"></div><div class="hover" id="mHover"></div></div>
-  <div class="actions row">
-    <button class="btn" id="mExportPng" data-i18n="exp_png_map">Eksporto hartën (PNG)</button>
-    <button class="btn" id="mExportGeo" data-i18n="exp_geojson">GeoJSON</button>
-    <button class="btn" id="mExportCsv">CSV</button>
-    <select id="mExportSize"><option value="1600">1600 px</option><option value="2400">2400 px</option><option value="3600">3600 px (print)</option></select>
-  </div>
-  <p class="note" data-i18n="map_note">Klikoni një komunë për detaje. Rrjeta 1 km tregon vlerën e qelizës kur e prekni.</p>
-</details>
-<details class="edition-drawer" id="charts"><summary data-i18n="t_charts">Grafikë</summary>
-<div class="card">
-    <div class="card-h"><h2 data-i18n="c_units">Trendi sipas komunës / rajonit</h2>
-      <div class="actions"><button class="btn sm" data-export-chart="chUnits">PNG</button><button class="btn sm" data-export-csv="units">CSV</button></div></div>
-    <div class="controls">
-      <label><span data-i18n="series">Seria</span><select id="cSeries"></select></label>
-      <label class="grow"><span data-i18n="units">Njësitë</span><select id="cUnits" multiple size="5"></select></label>
-      <label><span data-i18n="scale">Shkalla</span><select id="cIndex"><option value="abs" data-i18n="abs">Absolute</option><option value="idx" data-i18n="idx">Indeks (viti i parë = 100)</option></select></label>
-    </div>
-    <div class="chart tall"><canvas id="chUnits"></canvas></div>
-  </div>
-  <div class="card">
-    <div class="card-h"><h2 data-i18n="c_rank">Renditja e komunave</h2>
-      <div class="actions"><button class="btn sm" data-export-chart="chRank">PNG</button><button class="btn sm" data-export-csv="rank">CSV</button></div></div>
-    <div class="controls">
-      <label><span data-i18n="series">Seria</span><select id="rSeries"></select></label>
-      <label><span data-i18n="year">Viti</span><select id="rYear"></select></label>
-      <label><span data-i18n="metric">Treguesi</span><select id="rMetric">
-        <option value="pop" data-i18n="m_pop">Popullsia</option><option value="dens" data-i18n="m_dens">Dendësia</option>
-        <option value="chg" data-i18n="m_chg">Ndryshimi %</option></select></label>
-    </div>
-    <div class="chart xtall"><canvas id="chRank"></canvas></div>
-  </div>
-  <div class="card">
-    <div class="card-h"><h2 data-i18n="c_pyr">Piramida e moshës</h2>
-      <div class="actions"><button class="btn sm" data-export-chart="chPyr">PNG</button><button class="btn sm" data-export-csv="pyr">CSV</button></div></div>
-    <div class="controls">
-      <label><span data-i18n="unit">Njësia</span><select id="pUnit"></select></label>
-      <label><span data-i18n="year">Viti</span><select id="pYear"></select></label>
-      <label><span data-i18n="compare">Krahaso me</span><select id="pYear2"></select></label>
-    </div>
-    <div class="chart xtall"><canvas id="chPyr"></canvas></div>
-    <p class="note" id="pNone" hidden data-i18n="no_age">Të dhënat e moshës ende nuk janë ngarkuar.</p>
-  </div>
-  <div class="card">
-    <div class="card-h"><h2 data-i18n="c_aging">Treguesit e moshës</h2>
-      <div class="actions"><button class="btn sm" data-export-chart="chAging">PNG</button></div></div>
-    <div class="controls"><label><span data-i18n="unit">Njësia</span><select id="gUnit"></select></label></div>
-    <div class="chart"><canvas id="chAging"></canvas></div>
-  </div>
-  <div class="card">
-    <div class="card-h"><h2 data-i18n="c_settle">Sipërfaqja e banuar dhe dendësia</h2>
-      <div class="actions"><button class="btn sm" data-export-chart="chSettle">PNG</button><button class="btn sm" data-export-csv="settle">CSV</button></div></div>
-    <div class="controls"><label><span data-i18n="year">Viti</span><select id="sYear"></select></label></div>
-    <div class="chart tall"><canvas id="chSettle"></canvas></div>
-    <p class="note" data-i18n="settle_note">Sipërfaqja e banuar = qelizat 100 m me banorë sipas modelit të WorldPop (i kufizuar në vendbanime).</p>
-  </div>
-</details>
-<section id="anim" class="edition-story">
-<h2 class="edition-heading" data-i18n="t_anim">Animacion</h2>
-<div class="controls">
-    <label><span data-i18n="series">Seria</span><select id="aSeries"></select></label>
-    <label><span data-i18n="anim_mode">Pamja</span>
-      <select id="aMode"><option value="grid" data-i18n="a_grid">Rrjetë 1 km</option><option value="muni" data-i18n="a_muni">Komunat (ndryshimi %)</option></select></label>
-    <label><span data-i18n="speed">Shpejtësia</span><select id="aSpeed"><option value="1200">0.8×</option><option value="700" selected>1×</option><option value="350">2×</option></select></label>
-  </div>
-  <div class="animbox"><canvas id="aCanvas" width="900" height="900"></canvas></div>
-  <div class="actions row">
-    <button class="btn primary" id="aPlay" data-i18n="play">▶ Luaj</button>
-    <input type="range" id="aYear" class="grow">
-    <button class="btn" id="aRec" data-i18n="record">⏺ Regjistro video (WebM)</button>
-    <button class="btn" id="aFrame" data-i18n="frame_png">Kuadri (PNG)</button>
-  </div>
-  <div id="aGifs" class="gifs"></div>
-</section>
-<section id="tables" class="edition-story">
-<h2 class="edition-heading" data-i18n="t_tables">Tabela</h2>
-<div class="controls">
-    <label><span data-i18n="level">Niveli</span><select id="tLevel">
-      <option value="municipalities" data-i18n="l_muni">Komunat</option><option value="regions" data-i18n="l_region">Rajonet</option></select></label>
-    <label><span data-i18n="series">Seria</span><select id="tSeries"></select></label>
-    <label><span data-i18n="from">Nga</span><select id="tFrom"></select></label>
-    <label><span data-i18n="to">Deri</span><select id="tTo"></select></label>
-    <label class="grow"><span data-i18n="search">Kërko</span><input id="tSearch" type="search"></label>
-  </div>
-  <div class="actions row"><button class="btn" id="tCsv">CSV</button><button class="btn" id="tCopy" data-i18n="copy">Kopjo</button><label class="chk"><input type="checkbox" id="tAll"> <span data-i18n="all_years">Të gjitha vitet</span></label></div>
-  <div class="tablewrap"><table id="tbl"></table></div>
-</section>
-<section id="downloads" class="edition-story">
-<h2 class="edition-heading" data-i18n="t_downloads">Shkarko</h2>
-<div class="card"><h2 data-i18n="dl_release">Paketa e plotë e të dhënave (GitHub Release)</h2><div id="dlList"></div></div>
-  <div class="card"><h2 data-i18n="dl_web">Skedarët e uebsajtit (API e thjeshtë)</h2>
-    <ul class="links">
-      <li><a href="data/stats.json">stats.json</a> – <span data-i18n="dl_stats">të gjitha tabelat (seri × njësi × vit, mosha, sipërfaqja)</span></li>
-      <li><a href="data/catalog.json">catalog.json</a> – <span data-i18n="dl_catalog">versionet dhe burimet e përdorura</span></li>
-      <li><a href="data/municipalities.geojson">municipalities.geojson</a>, <a href="data/regions.geojson">regions.geojson</a></li>
-      <li><code>data/grid/&lt;seria&gt;_&lt;viti&gt;.json</code> – <span data-i18n="dl_grid">rrjetë 1 km (w, h, west, north, dx, dy, values)</span></li>
-    </ul></div>
-</section>
-</section>
-<div class="kp edition-section edition-analysis" lang="sq">
-<section class='kp-sec' id='cilesia' aria-labelledby='titulli-cilesia'>
-  <h2 class='kp-section-title' id='titulli-cilesia'>Cilësia, metodologjia dhe burimet</h2>
-  <div class='kp-card' id='kontrollet' data-embeddable>
-    <h3 class='kp-h2'>Kontrollet e cilësisë</h3>
-    <div class='kp-tblwrap' data-draw='qtable' data-source='quality'></div>
-  </div>
-  <div class='kp-grid2'>
-    <div class='kp-card' id='validimi-census' data-embeddable>
-      <h3 class='kp-h2'>WorldPop 2024 kundrejt Censusit 2024, sipas komunës (%)</h3>
-      <p class='kp-note'>Pozitive = modeli mbivlerëson. Shifrat e censusit për Leposaviq, Zubin Potok, Zveçan dhe Mitrovicë të Veriut janë vlerësime të ASK.</p>
-      <div class='kp-chart' data-draw='divbar' data-field='diferenca_me_censusin_pct' data-source='classes' role='img' aria-label='Diferenca në përqindje mes WorldPop dhe censusit për çdo komunë'></div>
-    </div>
-    <div class='kp-card' id='kercimi-2030' data-embeddable>
-      <h3 class='kp-h2'>Kërcimi Global2 → SSP2 në vitin 2030, sipas komunës (%)</h3>
-      <p class='kp-note'>I njëjti vit në dy produkte. Pozitive = SSP2 e nis më lart se vlerësimi Global2.</p>
-      <div class='kp-chart' data-draw='divbar' data-field='kercimi_G2_SSP2_2030_pct' data-source='classes' role='img' aria-label='Diferenca në përqindje mes SSP2 2030 dhe Global2 2030 për çdo komunë'></div>
-    </div>
-  </div>
-  <div class='kp-card' id='metodologjia'>
-    <h3 class='kp-h2'>Metodologjia dhe burimet</h3>
-    <ul class='kp-list'>
-      <li><b>Global2 (R2025A, 100 m dhe 1 km, 2015–2030):</b> WorldPop, shpërndarje e kufizuar në vendbanime; mosha/gjinia në 20 grupmosha. Bondarenko et al. (2025), doi:10.5258/SOTON/WP00839.</li>
-      <li><b>FuturePop SSP1–5 (R2026A, 1 km, 2030–2100):</b> projeksione hapësinore të harmonizuara me SSP 3.2. Bondarenko et al. (2025), doi:10.5258/SOTON/WP00849.</li>
-      <li><b>Kufijtë:</b> geoBoundaries gbOpen (XKX), 38 komuna, 7 rajone. Sipërfaqja e Mitrovicës së Veriut në këtë skedar është vetëm rreth 5,5 km², gjë që e fryn dendësinë e saj.</li>
-      <li><b>Censusi:</b> ASK, Regjistrimi i Popullsisë 2024 (rezultatet e para përfundimtare, 19.12.2024) dhe Censusi 2011.</li>
-      <li><b>Përpunimi:</b> treguesit, DEGURBA, përqendrimi dhe klasifikimet u llogaritën nga paketa e të dhënave të publikimit të projektit; kodi i plotë është te <code>pipeline/panel.py</code>.</li>
-      <li><b>Licenca:</b> WorldPop CC BY 4.0. Për kufijtë konsultoni licencën e botimit geoBoundaries gbOpen (XKX).</li>
-    </ul>
-  </div>
-</section>
-</div>
-<details id="about" class="edition-drawer edition-section"><summary data-i18n="edition_pipeline">Si përditësohen të dhënat</summary>
-<div class="card prose" id="aboutBody"></div>
-</details>
-</main>
-<footer class="edition-footer"><span>© Rizah Murseli · Kosova Pop Observatory</span><span id="foot"></span><a href="#ballina" data-i18n="edition_top">↑ Në krye</a></footer>
-<script src="vendor/leaflet.js" defer></script>
-<script src="vendor/chart.umd.min.js" defer></script>
-<script src="vendor/d3.v7.min.js" defer></script>
-<script src="i18n.js?v=print2" defer></script>
-<script src="demography.js" defer></script>
-<script src="app.js?v=edition1" defer></script>
-<script src="atlas/atlas.js?v=edition1" defer></script>
-<script src="panel/dash-shim.js" defer></script>
-<script src="panel/kp-core.js?v=gazeta1" defer></script>
-<script src="panel/kp-draw1.js?v=gazeta1" defer></script>
-<script src="panel/kp-draw2.js" defer></script>
+function start(D){
+  const ind=D.indicators, I=(id,y)=>ind.find(r=>r.id===id&&+r.viti===y);
+  const units=[...new Map(ind.map(r=>[r.id,r])).values()];
+  const muns=units.filter(u=>u.nivel==='komunë').sort((a,b)=>a.emri.localeCompare(b.emri,'sq'));
+  const regs=units.filter(u=>u.nivel==='rajon').sort((a,b)=>a.emri.localeCompare(b.emri,'sq'));
+  const sel=$('ed');
+  sel.append(new Option('Kosova — edicioni kombëtar','XK'));
+  const g1=document.createElement('optgroup');g1.label='Edicionet rajonale';regs.forEach(u=>g1.append(new Option('Rajoni '+u.emri,u.id)));
+  const g2=document.createElement('optgroup');g2.label='Edicionet komunale';muns.forEach(u=>g2.append(new Option(u.emri,u.id)));
+  sel.append(g1,g2);
+  const h=new URLSearchParams(location.search).get('ed')||(location.hash||'').slice(1);
+  sel.value=units.some(u=>u.id===h)?h:'XK';
+  sel.onchange=()=>{try{history.replaceState(null,'','#'+sel.value)}catch(e){} render(sel.value)};
+  {const prb=$('pr');if(prb)prb.onclick=()=>window.print();}
+  render(sel.value);
+
+  function render(u){
+    const U=units.find(x=>x.id===u), nat=u==='XK', mun=U.nivel==='komunë', reg=U.nivel==='rajon';
+    const LBL=nat?'Kosova':reg?'Rajoni '+U.emri:U.emri;
+    const NE=nat?'Në Kosovë':reg?'Në rajonin '+U.emri:'Në '+U.emri;
+    const a=I(u,2015),b=I(u,2025),c=I(u,2030),b24=I(u,2024);
+    const k014=r=>+r.n0_4+ +r.n5_14;
+    const chg=(x,y)=>(y/x-1)*100;
+    const cls=D.classes, C=mun?cls.find(r=>r.id===u):null;
+    const munChg=muns.map(m=>({id:m.id,n:m.emri,v:+I(m.id,2025).ndryshimi_nga_2015_pct})).sort((x,y)=>x.v-y.v);
+    // ---------- folio ----------
+    const now=new Date();
+    const week=Math.ceil(((now-new Date(now.getFullYear(),0,1))/864e5+new Date(now.getFullYear(),0,1).getDay()+1)/7);
+    $('folio-l').textContent=`Viti I · Nr. ${week}`;
+    $('folio-c').textContent=`${DAY[now.getDay()]}, ${now.getDate()} ${MON[now.getMonth()]} ${now.getFullYear()}`;
+    $('folio-ed').textContent=`Edicioni: ${LBL}`;
+    $('foot-l').textContent=`Të dhënat: ${D.release||'Kosova Pop Observatory'} · Gazeta rigjenerohet me çdo përditësim`;
+    // ---------- weather ear ----------
+    const sc=D.scenarios.filter(r=>r.id===u);
+    const S=(s,y)=>{const r=sc.find(r=>r.skenari===s&&+r.viti===y);return r?+r.popullsia:null};
+    const w=$('weather');w.replaceChildren();
+    [[`Sot (2025):`,`mosha mesatare ${f1(b.mosha_mesatare)} vjeç; 65+ ${f1(b.p65_pct)}%.`],
+     [`Nesër (2030):`,`65+ ${f1(c.p65_pct)}%; popullsia ${sh(c.popullsia)}.`],
+     [`Klima afatgjatë:`,`SSP2 jep ${sh(S('SSP2',2100))} banorë në 2100.`]].forEach(([k,v])=>{const p=el('div');p.append(el('b','',k+' '),document.createTextNode(v));w.append(p)});
+    // ---------- census story ----------
+    let cen,wp,est=false;
+    if(nat){cen=+D.quality[0].vlera_b;wp=+D.quality[0].vlera_a}
+    else if(mun){cen=+C.censusi_2024;wp=+C.worldpop_2024;est=C.censusi_vleresim_ASK===true}
+    else{const rr=cls.filter(r=>r.rajoni===U.emri);cen=d3.sum(rr,r=>+r.censusi_2024);wp=d3.sum(rr,r=>+r.worldpop_2024);est=rr.some(r=>r.censusi_vleresim_ASK===true)}
+    const dif=chg(cen,wp);
+    $('cen-h').textContent=Math.abs(dif)<1?`Censusi 2024 dhe modeli përputhen`:`Censusi 2024: modeli ${dif>0?'mbivlerëson':'nënvlerëson'} me ${f1(Math.abs(dif))}%`;
+    $('cen-h2').textContent=`Diferenca: ${fI(Math.abs(wp-cen))} banorë`;
+    $('cen-deck').textContent=`ASK numëroi ${fI(cen)} banorë; WorldPop vlerëson ${fI(wp)} për të njëjtin vit`;
+    const cd=cls.map(r=>({n:r.komuna,v:+r.diferenca_me_censusin_pct})).sort((x,y)=>x.v-y.v);
+    const big=cls.filter(r=>Math.abs(+r.diferenca_me_censusin_pct)>=20).length;
+    paras('cen-txt',[
+      `${NE}, Regjistrimi i Popullsisë i vitit 2024 numëroi ${fI(cen)} banorë rezidentë. Modeli hapësinor WorldPop, mbi të cilin mbështetet kjo gazetë, jep për të njëjtin vit ${fI(wp)}${dif>0?', pra më shumë':' , pra më pak'} se numërimi zyrtar.`,
+      est?`Kujdes: për komunat në veri, shifrat e censusit janë vlerësime të ASK, sepse regjistrimi atje u bojkotua në masë të madhe.`:null,
+      mun?`Krahasuar me Censusin 2011 (${fI(C.censusi_2011)} banorë), ${U.emri} ndryshoi ${pc(+C.ndryshimi_censusit_2011_24_pct)} në trembëdhjetë vjet.`:
+        `Në nivel komune diferencat janë shumë më të mëdha: nga ${pc(cd[0].v)} në ${cd[0].n} deri në ${pc(cd[cd.length-1].v)} në ${cd[cd.length-1].n}. Në ${big} nga 38 komuna devijimi kalon 20%.`,
+      `Mësimi praktik: për shifra zyrtare, si grantet apo planet buxhetore, përdoret censusi. Modeli vlen për atë që censusi nuk e jep: ku saktësisht jetojnë njerëzit, si ndryshon kjo nga viti në vit dhe çka pritet më tej.`
+    ]);
+    // ---------- education ----------
+    const e25=+b.n5_14,e30=+c.n5_14,ed=chg(e25,e30),cls25=Math.round(Math.abs(e30-e25)/25);
+    $('edu-h').textContent=ed<-1?'Klasat po zbrazen':ed>1?'Më shumë nxënës në bankat e shkollës':'Numri i nxënësve mbetet i qëndrueshëm';
+    $('edu-deck').textContent=`${fI(e25)} fëmijë 5–14 vjeç sot, ${fI(e30)} në 2030`;
+    const eb=$('edu-box');eb.replaceChildren(el('h5','','Arsimi në shifra'));
+    [['Parashkollorët 0–4',b.n0_4,c.n0_4],['Shkollorët 5–14',b.n5_14,c.n5_14],['Shkolla e mesme 15–19',b.n15_19,c.n15_19]].forEach(([k,x,y])=>{
+      const r=el('div','kv');r.append(el('span','',k),el('b','',`${fI(x)} → ${fI(y)}`));eb.append(r)});
+    const r2=el('div','kv');r2.append(el('span','','Klasa me 25 nxënës'),el('b','',`${ed<0?'−':'+'}${fI(cls25)}`));eb.append(r2);
+    paras('edu-txt',[
+      `Brenda pesë vjetësh, numri i fëmijëve në moshën e arsimit fillor dhe të mesëm të ulët ${ed<0?'bie':'rritet'} me ${f1(Math.abs(ed))}%. Me 25 nxënës për klasë, kjo është afërsisht ${fI(cls25)} klasa ${ed<0?'më pak':'më shumë'}.`,
+      `Për parashkollorët (0–4 vjeç) ndryshimi është ${pc(chg(+b.n0_4,+c.n0_4))}, ndërsa për moshën e shkollës së mesme të lartë (15–19) ${pc(chg(+b.n15_19,+c.n15_19))}.`,
+      ed<0?`Për drejtoritë e arsimit, pyetja nuk është më ku të ndërtohen shkolla të reja, por si të ruhet cilësia në shkollat me pak nxënës: klasa të kombinuara, transport shkollor dhe bashkim i paraleleve.`
+          :`Kjo kërkon planifikim të hershëm të kapaciteteve: hapësira mësimore, mësimdhënës dhe transport, sidomos në zonat periurbane ku rritja përqendrohet.`
+    ]);
+    // ---------- lead ----------
+    const ch=+b.ndryshimi_nga_2015_pct;
+    $('lead-h').textContent=ch<0?`${LBL} humb ${f1(-ch)}% të banorëve në dhjetë vjet; të moshuarit shtohen me ${f1(chg(+a.n65,+b.n65))}%`
+                                :`${LBL} shton ${f1(ch)}% banorë në dhjetë vjet; të moshuarit shtohen me ${f1(chg(+a.n65,+b.n65))}%`;
+    drawMap($('lead-map'),u,munChg);
+    $('lead-src').textContent='Ndryshimi i popullsisë 2015–2025 sipas komunës. E kuqe = rënie, blu = rritje.';
+    const k15=k014(a),k25=k014(b);
+    $('lead2-h').textContent=k014(b)<k014(a)?`Më pak fëmijë, më shumë pensionistë: ${nat?'vendi':LBL} ndryshon nga brenda`:`Më shumë fëmijë dhe më shumë të moshuar: ${nat?'vendi':LBL} rritet në të dy skajet`;
+    const rank=mun?munChg.slice().reverse().findIndex(m=>m.id===u)+1:null;
+    paras('lead-txt',[
+      `${NE} jetonin ${fI(a.popullsia)} banorë në vitin 2015, sipas vlerësimeve hapësinore të WorldPop Global2. Dhjetë vjet më vonë, në 2025, numri është ${fI(b.popullsia)}, ${ch<0?'një rënie':'një shtim'} prej ${fI(Math.abs(b.popullsia-a.popullsia))} vetash.`,
+      `Ndryshimi nuk është i njëtrajtshëm. Fëmijët 0–14 vjeç ${k25<k15?'u pakësuan':'u shtuan'} nga ${fI(k15)} në ${fI(k25)} (${pc(chg(k15,k25))}), ndërsa të moshuarit 65+ nga ${fI(a.n65)} në ${fI(b.n65)} (${pc(chg(+a.n65,+b.n65))}). Mosha mesatare u ngrit nga ${f1(a.mosha_mesatare)} në ${f1(b.mosha_mesatare)} vjeç.`,
+      `Për vitin 2030 modeli parashikon ${fI(c.popullsia)} banorë (${pc(chg(+b.popullsia,+c.popullsia))} krahasuar me 2025). Pjesa e të moshuarve do të arrijë ${f1(c.p65_pct)}%, nga ${f1(a.p65_pct)}% që ishte në 2015.`,
+      mun?`Në renditjen e 38 komunave sipas ndryshimit të popullsisë, ${U.emri} zë vendin e ${rank}-të (1 = rritja më e madhe). Mesatarja kombëtare është ${pc(+I('XK',2025).ndryshimi_nga_2015_pct)}.`
+         :`Rënien më të madhe e kanë ${munChg.slice(0,3).map(m=>`${m.n} (${pc(m.v)})`).join(', ')}. Rritjen më të madhe e kanë ${munChg.slice(-3).reverse().map(m=>`${m.n} (${pc(m.v)})`).join(', ')}.`,
+      `Raporti i varësisë, pra sa fëmijë dhe të moshuar bien për 100 banorë në moshë pune, është ${f1(b.varesia_totale)} në 2025. Por përbërja e tij po kthehet: varësia rinore bie, ajo e pleqërisë rritet nga ${f1(a.varesia_pleqerise)} në ${f1(b.varesia_pleqerise)}.`
+    ]);
+    // ---------- scenarios ----------
+    const SS=['SSP1','SSP2','SSP3','SSP4','SSP5'];
+    const s2=sc.filter(r=>r.skenari==='SSP2').sort((x,y)=>x.viti-y.viti);
+    const pk=s2.reduce((m,r)=>+r.popullsia>+m.popullsia?r:m,s2[0]);
+    const v21=SS.map(s=>({s,v:S(s,2100)})).sort((x,y)=>x.v-y.v);
+    $('scn-h').textContent=`2100: pesë të ardhme të mundshme`;
+    drawScen($('scn-chart'),sc);
+    const sb=$('scn-box');sb.replaceChildren(el('h5','','Popullsia në 2100'));
+    const SC={SSP1:'#1f9e89',SSP2:'#245aa8',SSP3:'#b3261e',SSP4:'#7a5af5',SSP5:'#b07d12'};
+    SS.forEach(s=>{const r=el('div','kv'),k=el('span');const sw=el('i');sw.style.cssText=`display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:middle;background:${SC[s]}`;k.append(sw,document.createTextNode(s));r.append(k,el('b','',fI(S(s,2100))));sb.append(r)});
+    {const r=el('div','kv'),k=el('span');const sw=el('i');sw.style.cssText='display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:middle;background:#111';k.append(sw,document.createTextNode('Global2 2015–2030'));r.append(k,el('b','',''));sb.append(r)}
+    paras('scn-txt',[
+      `Në skenarin e mesëm (SSP2), ku trendet historike vazhdojnë, popullsia ${+pk.viti>2030&&+pk.viti<2100?`arrin kulmin rreth vitit ${pk.viti} me ${fI(pk.popullsia)} banorë dhe pastaj bie`:+pk.viti===2030?'bie pa pushim pas vitit 2030':'rritet deri në fund të shekullit'}, deri në ${fI(S('SSP2',2100))} në 2100.`,
+      `Diapazoni mes pesë skenarëve shkon nga ${fI(v21[0].v)} (${v21[0].s}) deri në ${fI(v21[4].v)} (${v21[4].s}). Skenarët nuk janë parashikime, por «çka-nëse» koherente për të testuar planet afatgjata: ujësjellës, rrjeti elektrik, spitale.`,
+      `Kujdes: skenarët nisin në 2030 nga një nivel tjetër prej vlerësimit vjetor, prandaj krahasohen trendet, jo vlerat e sakta.`
+    ]);
+    // ---------- ageing ----------
+    const one=Math.max(2,Math.round(100/+b.p65_pct));
+    $('age-h').textContent=`1 në ${one} banorë është 65 vjeç e më i vjetër`;
+    $('age-deck').textContent=`Varësia e pleqërisë: ${f1(b.varesia_pleqerise)} → ${f1(c.varesia_pleqerise)} të moshuar për 100 në moshë pune (2025–2030)`;
+    drawPyr($('age-pyr'),u);
+    paras('age-txt',[
+      `Sipas pragjeve të OKB-së, ${LBL} është në fazën «${b.faza_plakjes_OKB}». Të moshuarit 80+ ishin ${fI(a.n80)} në 2015, janë ${fI(b.n80)} sot dhe do të jenë ${fI(c.n80)} në 2030.`,
+      `Indeksi i plakjes, pra të moshuar për çdo 100 fëmijë, kalon nga ${f1(a.indeksi_plakjes)} në ${f1(c.indeksi_plakjes)}. Për shëndetësinë kjo do të thotë më shumë mjekësi familjare, shërbime në shtëpi dhe kujdes afatgjatë, sidomos në fshatrat ku të rinjtë largohen.`
+    ]);
+    // ---------- degurba ----------
+    const deg=D.degurba.filter(r=>r.skenari==='Global2'&&+r.viti===2025);
+    const dS=k=>+((deg.find(r=>+r.kodi===k)||{}).pjesa_pct||0);
+    const t50=+(D.concentration.find(r=>r.skenari==='Global2'&&+r.viti===2025)||{}).territori_per_50pct_pct;
+    drawGrid($('deg-map'),u);
+    if(mun){
+      $('deg-h').textContent=`${U.emri} sipas DEGURBA: ${C.degurba_2025.toLowerCase()}`;
+      $('deg-cap').textContent=`${f1(+C.pct_qender_urbane)}% e banorëve jetojnë në qendër urbane dhe ${f1(+C.pct_rurale)}% në qeliza rurale. Dendësia: ${f1(+C.dendesia_2025)} banorë/km². Ngjyrat: e kuqe = qendër urbane, kafe/okër = grumbuj urbanë, e verdhë = periurbane, gjelbër = rurale.`;
+    }else if(reg){
+      const rr=cls.filter(r=>r.rajoni===U.emri),P=d3.sum(rr,r=>+r.pop_2025),wa=k=>d3.sum(rr,r=>+r[k]*+r.pop_2025)/P;
+      $('deg-h').textContent=`Rajoni ${U.emri}: ${f1(wa('pct_qender_urbane'))}% e banorëve në qendra urbane`;
+      $('deg-cap').textContent=`${f1(wa('pct_urbane'))}% jetojnë në qeliza urbane (qendra, grumbuj dhe periurbane) dhe ${f1(wa('pct_rurale'))}% në qeliza rurale, mesatare e ponderuar e ${rr.length} komunave (2025). Ngjyrat: e kuqe = qendër urbane, kafe/okër = grumbuj urbanë, e verdhë = periurbane, gjelbër = rurale.`;
+    }else{
+      $('deg-h').textContent=`Gjysma e popullsisë jeton në ${f1(t50)}% të territorit`;
+      $('deg-cap').textContent=`${f1(dS(30))}% e banorëve jetojnë në qendra urbane, ${f1(dS(23)+dS(22)+dS(21))}% në grumbuj urbanë dhe periurbanë, ${f1(dS(13)+dS(12)+dS(11))}% në zona rurale (2025). Ngjyrat: e kuqe = qendër urbane, kafe/okër = grumbuj urbanë, e verdhë = periurbane, gjelbër = rurale.`;
+    }
+    // ---------- land ----------
+    const sprawl=cls.filter(r=>r.sdg1131_klasa==='Zgjerim urban me popullsi në rënie');
+    const m15=+a.m2_banuar_per_banor,m25=+b.m2_banuar_per_banor;
+    const LANDH={'Zgjerim urban me popullsi në rënie':'vendbanimi zgjerohet, banorët pakësohen','Tkurrje e njëkohshme':'tkurren njëkohësisht toka e banuar dhe popullsia','Rritje e popullsisë pa zgjerim':'popullsia rritet pa zgjerim të vendbanimit','Rritje kompakte (raporti < 1)':'popullsia rritet më shpejt se toka e banuar','Zgjerim i shpejtë (raporti > 1)':'toka e banuar zgjerohet më shpejt se popullsia'};
+    $('land-h').textContent=mun?`${U.emri}: ${LANDH[C.sdg1131_klasa]||C.sdg1131_klasa}`:`Vendbanimet zgjerohen ndërsa banorët pakësohen në ${sprawl.length} nga 38 komuna`;
+    paras('land-txt',[
+      `Treguesi SDG 11.3.1 i Kombeve të Bashkuara krahason sa shpejt rritet toka e banuar me sa shpejt rritet popullsia. ${NE}, sipërfaqja e banuar për banor kaloi nga ${fI(m15)} m² në 2015 në ${fI(m25)} m² në 2025 (${pc(chg(m15,m25))}).`,
+      mun?`Norma vjetore e zgjerimit të tokës së banuar është ${f2(+C.sdg1131_lcr_pct)}%, ndërsa ajo e popullsisë ${f2(+C.sdg1131_pgr_pct)}%. Kur popullsia bie dhe vendbanimi zgjerohet, i njëjti rrjet rrugësh, ujësjellësi dhe kanalizimi shërben gjithnjë më pak njerëz.`
+         :`Komunat ku vendbanimi zgjerohet ndërsa popullsia bie janë: ${sprawl.map(r=>r.komuna).join(', ')}. Këtu i njëjti rrjet rrugësh, ujësjellësi dhe kanalizimi shërben gjithnjë më pak njerëz.`,
+      `Pasoja praktike është kosto më e lartë për banor për mirëmbajtjen e infrastrukturës dhe shërbime publike më të shtrenjta, si mbledhja e mbeturinave, transporti dhe ndriçimi.`,
+      `Përgjigja e planifikimit është densifikimi i qendrave ekzistuese, rinovimi i banesave të zbrazëta para ndërtimit të reja dhe kufizimi i zgjerimit në tokë bujqësore.`,
+      `«Sipërfaqja e banuar» këtu llogaritet si qelizat 100 m ku WorldPop vendos banorë, jo si gjurmë ndërtesash. Treguesi lexohet si drejtim i trendit, jo si matje kadastrale.`
+    ]);
+    paras('note-txt',[
+      `Kjo faqe gjenerohet automatikisht nga të dhënat e hapura të WorldPop dhe Censusi i ASK. Asnjë shifër nuk shkruhet me dorë.`,
+      `Vlerësimet janë modele statistikore: të sakta për trende dhe shpërndarje, më pak të sakta për komunat e vogla.`,
+      `Zgjidhni një edicion tjetër lart për 7 rajonet dhe 38 komunat.`
+    ]);
+    // ---------- strip ----------
+    const st=$('strip');st.replaceChildren();
+    const T=(kick,bigTxt,head,body,ref,first,last)=>{const d=el('div','gz-c teaser'+(first?' first':'')+(last?' last':''));d.append(el('div','kick',kick),el('div','big',bigTxt),el('div','hl-sm',head),el('p','',body),el('span','page-ref',ref));st.append(d)};
+    T('Arsimi',pc(ed),'Nxënësit 5–14 deri 2030',`Nga ${fI(e25)} në ${fI(e30)}.`,'Sektorët › Arsimi',true);
+    T('Shëndetësia',pc(chg(+b.n80,+c.n80)),'Të moshuarit 80+ deri 2030',`Nga ${fI(b.n80)} në ${fI(c.n80)}.`,'Sektorët › Shëndetësia');
+    T('Pensionet',f1(c.varesia_pleqerise),'Të moshuar për 100 punëtorë, 2030',`Nga ${f1(a.varesia_pleqerise)} në 2015.`,'Mosha & gjinia');
+    T('Tregu i punës',pc(chg(+b.n15_64,+c.n15_64)),'Mosha 15–64 deri 2030',`${fI(c.n15_64)} persona në moshë pune.`,'Sektorët › Puna');
+    T('Të rinjtë',pc(chg(+a.n15_24,+b.n15_24)),'Mosha 15–24, 2015–2025',`Nga ${fI(a.n15_24)} në ${fI(b.n15_24)}.`,'Sektorët › Biznesi');
+    T('Gjinia',f1(b.raporti_gjinor),'Meshkuj për 100 femra',`Fëmijë 0–4 për 1.000 gra 15–49: ${fI(b.raporti_femije_gra)}.`,'Mosha & gjinia',false,true);
+  }
+
+  // ---------- drawings ----------
+  function drawMap(box,u,munChg){
+    box.replaceChildren();
+    const W=box.clientWidth||760,H=430,geo=D.geo;
+    const proj=d3.geoMercator().fitExtent([[10,10],[W-10,H-10]],geo),path=d3.geoPath(proj);
+    const svg=d3.select(box).append('svg').attr('width',W).attr('height',H).attr('role','img').attr('aria-label','Ndryshimi i popullsisë 2015–2025 sipas komunës');
+    const v=new Map(munChg.map(m=>[m.id,m.v]));const ext=d3.max(munChg,m=>Math.abs(m.v));
+    const col=d3.scaleDiverging([-ext,0,ext],t=>d3.interpolateRdBu(t));
+    svg.append('g').selectAll('path').data(geo.features).join('path').attr('d',path).attr('fill',f=>col(v.get(f.properties.id))).attr('stroke','#fbfaf6').attr('stroke-width',.8);
+    const selF=geo.features.find(f=>f.properties.id===u);
+    if(selF)svg.append('path').attr('d',path(selF)).attr('fill','none').attr('stroke','#111').attr('stroke-width',2.6);
+    else if(u!=='XK'){const reg=units.find(x=>x.id===u);const ids=new Set(D.classes.filter(r=>r.rajoni===reg.emri).map(r=>r.id));
+      svg.append('g').selectAll('path').data(geo.features.filter(f=>ids.has(f.properties.id))).join('path').attr('d',path).attr('fill','none').attr('stroke','#111').attr('stroke-width',1.6);}
+    const picks=[...munChg.slice(0,2),...munChg.slice(-2)];
+    if(selF&&!picks.some(p=>p.id===u))picks.push(munChg.find(m=>m.id===u));
+    const cx=W/2, items=picks.map(p=>{const f=geo.features.find(f=>f.properties.id===p.id);const [x,y]=path.centroid(f);return {p,x,y,left:x<cx};});
+    ['L','R'].forEach(side=>{
+      const arr=items.filter(o=>(side==='L')===o.left).sort((a,b)=>a.y-b.y);let prev=-1e9;
+      arr.forEach(o=>{o.ly=Math.max(o.y,prev+36,22);prev=o.ly;});
+      const over=prev-(H-48);if(over>0)arr.forEach(o=>{o.ly-=over;});
+      arr.forEach(o=>{
+        const tx=side==='L'?8:W-8, ex=side==='L'?tx+118:tx-118;
+        svg.append('polyline').attr('points',`${o.x},${o.y} ${ex},${o.ly} ${tx+(side==='L'?0:0)},${o.ly}`).attr('fill','none').attr('stroke','#111').attr('stroke-width',.7);
+        svg.append('circle').attr('cx',o.x).attr('cy',o.y).attr('r',2.6).attr('fill','#111');
+        const t=svg.append('text').attr('x',tx).attr('y',o.ly-4).attr('text-anchor',side==='L'?'start':'end');
+        t.append('tspan').attr('class','ann b').text(o.p.n);
+        t.append('tspan').attr('class','ann').attr('x',tx).attr('dy',14).text(`${pc(o.p.v)} në 10 vjet`);
+      });
+    });
+    // legend
+    const lg=svg.append('g').attr('transform',`translate(${W-190},${H-34})`);
+    const n=9;d3.range(n).forEach(i=>lg.append('rect').attr('x',i*18).attr('y',0).attr('width',18).attr('height',8).attr('fill',col(-ext+2*ext*i/(n-1))));
+    lg.append('text').attr('class','ann').attr('x',0).attr('y',22).text(pc(-ext));lg.append('text').attr('class','ann').attr('x',n*18).attr('y',22).attr('text-anchor','end').text(pc(ext));
+    lg.append('text').attr('class','ann').attr('x',n*9).attr('y',22).attr('text-anchor','middle').text('0');
+  }
+  function drawScen(box,sc){
+    box.replaceChildren();
+    const W=box.clientWidth||170,H=170,m={t:8,r:14,b:18,l:42};
+    const ks=['Global2','SSP1','SSP2','SSP3','SSP4','SSP5'],colr={Global2:'#111',SSP1:'#1f9e89',SSP2:'#245aa8',SSP3:'#b3261e',SSP4:'#7a5af5',SSP5:'#b07d12'};
+    const x=d3.scaleLinear().domain([2015,2100]).range([m.l,W-m.r]);
+    const y=d3.scaleLinear().domain(d3.extent(sc,r=>+r.popullsia)).nice(4).range([H-m.b,m.t]);
+    const svg=d3.select(box).append('svg').attr('width',W).attr('height',H).attr('role','img').attr('aria-label','Popullsia sipas skenarëve deri 2100');
+    svg.append('g').attr('class','ax').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).tickValues([2015,2050,2100]).tickFormat(d3.format('d')).tickSizeOuter(0));
+    svg.append('g').attr('class','ax').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat(v=>sh(v).replace(' mijë','k').replace(' mln','M')).tickSizeOuter(0));
+    ks.forEach(k=>{const v=sc.filter(r=>r.skenari===k).sort((a,b)=>a.viti-b.viti);
+      svg.append('path').datum(v).attr('fill','none').attr('stroke',colr[k]).attr('stroke-width',k==='Global2'?2.2:1.3).attr('d',d3.line().x(r=>x(+r.viti)).y(r=>y(+r.popullsia)));
+});
+  }
+  function drawPyr(box,u){
+    box.replaceChildren();
+    const A=D.pyramids.find(r=>r.id===u&&+r.viti===2015),B=D.pyramids.find(r=>r.id===u&&+r.viti===2030);
+    const arr=v=>(typeof v==='string'?JSON.parse(v):v).map(Number);
+    const norm=r=>{const m=arr(r.meshkuj),f=arr(r.femra),T=d3.sum(m)+d3.sum(f);return{m:m.map(v=>v/T*100),f:f.map(v=>v/T*100)}};
+    const a=norm(A),b=norm(B);
+    const W=box.clientWidth||370,H=190,mid=W/2,gap=16,mx=d3.max([...a.m,...a.f,...b.m,...b.f]);
+    const x=d3.scaleLinear().domain([0,mx]).range([0,mid-gap-4]),y=d3.scaleBand().domain(d3.range(20)).range([H-14,4]).padding(.1);
+    const svg=d3.select(box).append('svg').attr('width',W).attr('height',H).attr('role','img').attr('aria-label','Piramida e moshës 2015 dhe 2030');
+    d3.range(20).forEach(i=>{
+      svg.append('rect').attr('x',mid-gap-x(b.m[i])).attr('y',y(i)).attr('width',x(b.m[i])).attr('height',y.bandwidth()).attr('fill','#245aa8');
+      svg.append('rect').attr('x',mid+gap).attr('y',y(i)).attr('width',x(b.f[i])).attr('height',y.bandwidth()).attr('fill','#b3261e');
+      svg.append('rect').attr('x',mid-gap-x(a.m[i])).attr('y',y(i)).attr('width',x(a.m[i])).attr('height',y.bandwidth()).attr('fill','none').attr('stroke','#111').attr('stroke-width',.8);
+      svg.append('rect').attr('x',mid+gap).attr('y',y(i)).attr('width',x(a.f[i])).attr('height',y.bandwidth()).attr('fill','none').attr('stroke','#111').attr('stroke-width',.8);
+      if(i%4===0)svg.append('text').attr('class','ann').style('font-size','9px').attr('x',mid).attr('y',y(i)+y.bandwidth()/2).attr('dy','.35em').attr('text-anchor','middle').text(i===0?'0':i*5-5);});
+    svg.append('text').attr('class','ann').attr('x',4).attr('y',H-2).style('font-size','10px').text('Meshkuj · 2030 (ngjyrë), 2015 (kontur)');
+    svg.append('text').attr('class','ann').attr('x',W-4).attr('y',H-2).attr('text-anchor','end').style('font-size','10px').text('Femra');
+  }
+  function drawGrid(box,u){
+    box.replaceChildren();
+    const g=D.grid,code=g.years['Global2 2025'];const W=box.clientWidth||560,H=360;
+    const selF=D.geo.features.find(f=>f.properties.id===u);
+    let fit=D.geo;if(selF)fit=selF;else if(u!=='XK'){const reg=units.find(x=>x.id===u);const ids=new Set(D.classes.filter(r=>r.rajoni===reg.emri).map(r=>r.id));fit={type:'FeatureCollection',features:D.geo.features.filter(f=>ids.has(f.properties.id))};}
+    const proj=d3.geoMercator().fitExtent([[6,6],[W-6,H-6]],fit),path=d3.geoPath(proj);
+    const COL={g:'#d7191c',f:'#7a2c00',e:'#b8860b',d:'#f0d000',c:'#2f6b2f',b:'#9cc65a',a:'#dbeec0'};
+    const dpr=2,cv=document.createElement('canvas');cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';cv.style.display='block';
+    cv.setAttribute('role','img');cv.setAttribute('aria-label','Klasat DEGURBA në rrjetën 1 km, 2025');
+    const wrap=el('div');wrap.style.position='relative';wrap.style.width=W+'px';wrap.style.height=H+'px';wrap.style.background='#f1efe8';wrap.append(cv);box.append(wrap);
+    const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
+    const xs=d3.range(g.w+1).map(j=>proj([g.west+j*g.dx,g.north])[0]),ys=d3.range(g.h+1).map(i=>proj([g.west,g.north-i*g.dy])[1]);
+    for(let i=0;i<g.h;i++){if(ys[i+1]<0||ys[i]>H)continue;for(let j=0;j<g.w;j++){const c=code[i*g.w+j];if(c==='.')continue;if(xs[j+1]<0||xs[j]>W)continue;ctx.fillStyle=COL[c];ctx.fillRect(xs[j],ys[i],xs[j+1]-xs[j]+.5,ys[i+1]-ys[i]+.5);}}
+    const svg=d3.select(wrap).append('svg').attr('width',W).attr('height',H).style('position','absolute').style('left',0).style('top',0).attr('aria-hidden','true');
+    svg.append('g').selectAll('path').data(D.geo.features).join('path').attr('d',path).attr('fill','none').attr('stroke','rgba(0,0,0,.45)').attr('stroke-width',.6);
+    if(selF)svg.append('path').attr('d',path(selF)).attr('fill','none').attr('stroke','#111').attr('stroke-width',2.2);
+  }
+}
+
+// ---------- data ----------
+const EMB=document.getElementById('gz-data'),BUNDLE=document.documentElement.getAttribute('data-bundle');
+if(EMB){start(JSON.parse(EMB.textContent));}
+else if(BUNDLE){fetch(BUNDLE).then(r=>r.json()).then(start).catch(e=>{document.getElementById('page').prepend(Object.assign(document.createElement('p'),{textContent:'Të dhënat e gazetës nuk u ngarkuan: '+e.message}))});}
+else{
+  const base=document.documentElement.getAttribute('data-panel-base')||'../data/panel/';
+  const F={indicators:'indicators.json',scenarios:'scenarios.json',pyramids:'pyramids.json',classes:'classes.json',degurba:'degurba.json',concentration:'concentration.json',grid:'degurba_grid.json',quality:'quality.json',geo:'municipalities.json'};
+  Promise.all(Object.entries(F).map(([k,f])=>fetch(base+f).then(r=>{if(!r.ok)throw new Error(f+' '+r.status);return r.json()}).then(j=>[k,Array.isArray(j.rows)?j.rows:j])))
+    .then(es=>{const D=Object.fromEntries(es);
+      fetch('../data/catalog.json').then(r=>r.json()).then(c=>{D.release=c.release_tag||c.release||null}).catch(()=>{}).finally(()=>start(D));})
+    .catch(e=>{document.getElementById('page').prepend(Object.assign(document.createElement('p'),{textContent:'Të dhënat e gazetës nuk u ngarkuan: '+e.message}))});
+}
+})();
+</script>
 </body>
 </html>
