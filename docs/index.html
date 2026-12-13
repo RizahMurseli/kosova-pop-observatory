@@ -69,7 +69,11 @@ html,body{margin:0;background:#e9e7e1;color:var(--ink)}
 .kv:last-child{border-bottom:0}
 .kv b{font-variant-numeric:tabular-nums}
 /* teasers */
-.gz-strip{display:grid;grid-template-columns:repeat(6,1fr);border-top:3px solid var(--rule);margin-top:14px;padding-top:10px}
+.gz-indicators{border-top:3px solid var(--rule);margin-top:14px;padding-top:9px}
+.gz-indicators+.gz-indicators{border-top:1px solid var(--rule)}
+.gz-indicators h2{font:700 19px var(--head);margin:0 0 8px}
+.gz-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.gz-strip .big{font-size:30px}
 .gz-strip .gz-c{padding:0 10px}
 .kick{font:500 11px var(--cond);letter-spacing:.07em;text-transform:uppercase;color:var(--ink2);margin-bottom:4px}
 .big{font:900 34px/1 var(--disp);margin:2px 0 4px}
@@ -106,6 +110,7 @@ svg text{font-family:var(--body)}
 <body>
 <div class="gz-bar">
   <label>Edicioni <select id="ed"></select></label>
+  <a href="#treguesit">Treguesit</a>
   <a href="#lajmet">Njoftimet e fundit</a>
   <a href="observatori.html">Atlasi dhe analizat</a>
   
@@ -187,7 +192,14 @@ svg text{font-family:var(--body)}
     </article>
   </main>
 
-  <section class="gz-strip" id="strip"></section>
+  <section class="gz-indicators" id="treguesit" aria-labelledby="strip-title">
+    <h2 id="strip-title">Treguesit e edicionit</h2>
+    <div class="gz-strip" id="strip"></div>
+  </section>
+  <section class="gz-indicators" aria-labelledby="national-strip-title">
+    <h2 id="national-strip-title">Treguesit për Kosovën · Edicioni kombëtar</h2>
+    <div class="gz-strip" id="national-strip"></div>
+  </section>
   <section class="gz-news" id="lajmet" aria-labelledby="news-heading">
     <h2 id="news-heading">Lajme dhe publikime për popullsinë</h2>
     <p>Njoftime të WorldPop, tabela të ASKdata dhe botime të Observatorit, me lidhje drejt burimeve.</p>
@@ -215,6 +227,30 @@ function start(D){
   const units=[...new Map(ind.map(r=>[r.id,r])).values()];
   const muns=units.filter(u=>u.nivel==='komunë').sort((a,b)=>a.emri.localeCompare(b.emri,'sq'));
   const regs=units.filter(u=>u.nivel==='rajon').sort((a,b)=>a.emri.localeCompare(b.emri,'sq'));
+  const cls=D.classes;
+  const deg=D.degurba.filter(r=>r.skenari==='Global2'&&+r.viti===2025);
+  const chg=(x,y)=>(y/x-1)*100;
+  const shareText=value=>Number.isFinite(value)?f1(value)+'%':'—';
+
+  function populationDistribution(unit){
+    if(unit.nivel==='komunë'){
+      const row=cls.find(r=>r.id===unit.id);
+      return {urban:row.pct_urbane,rural:row.pct_rurale,center:row.pct_qender_urbane};
+    }
+    if(unit.nivel==='rajon'){
+      const rows=cls.filter(r=>r.rajoni===unit.emri);
+      const total=d3.sum(rows,r=>+r.pop_2025);
+      const share=key=>total>0?d3.sum(rows,r=>+r[key]*+r.pop_2025)/total:null;
+      return {urban:share('pct_urbane'),rural:share('pct_rurale'),center:share('pct_qender_urbane')};
+    }
+    const urban=d3.sum(deg.filter(r=>[30,23,22,21].includes(+r.kodi)),r=>+r.popullsia);
+    const rural=d3.sum(deg.filter(r=>[13,12,11].includes(+r.kodi)),r=>+r.popullsia);
+    const total=urban+rural;
+    return {urban:total>0?100*urban/total:null,rural:total>0?100*rural/total:null};
+  }
+
+  const nationalDistribution=populationDistribution(units.find(unit=>unit.id==='XK'));
+  renderIndicators('national-strip','XK',nationalDistribution);
   const sel=$('ed');
   sel.append(new Option('Kosova — edicioni kombëtar','XK'));
   const g1=document.createElement('optgroup');g1.label='Edicionet rajonale';regs.forEach(u=>g1.append(new Option('Rajoni '+u.emri,u.id)));
@@ -232,8 +268,7 @@ function start(D){
     const NE=nat?'Në Kosovë':reg?'Në rajonin '+U.emri:'Në '+U.emri;
     const a=I(u,2015),b=I(u,2025),c=I(u,2030),b24=I(u,2024);
     const k014=r=>+r.n0_4+ +r.n5_14;
-    const chg=(x,y)=>(y/x-1)*100;
-    const cls=D.classes, C=mun?cls.find(r=>r.id===u):null;
+    const C=mun?cls.find(r=>r.id===u):null;
     const munChg=muns.map(m=>({id:m.id,n:m.emri,v:+I(m.id,2025).ndryshimi_nga_2015_pct})).sort((x,y)=>x.v-y.v);
     // ---------- folio ----------
     const now=new Date();
@@ -326,31 +361,14 @@ function start(D){
       `Indeksi i plakjes, pra të moshuar për çdo 100 fëmijë, kalon nga ${f1(a.indeksi_plakjes)} në ${f1(c.indeksi_plakjes)}. Për shëndetësinë kjo do të thotë më shumë mjekësi familjare, shërbime në shtëpi dhe kujdes afatgjatë, sidomos në fshatrat ku të rinjtë largohen.`
     ]);
     // ---------- degurba ----------
-    const deg=D.degurba.filter(r=>r.skenari==='Global2'&&+r.viti===2025);
     const dS=k=>+((deg.find(r=>+r.kodi===k)||{}).pjesa_pct||0);
     const t50=+(D.concentration.find(r=>r.skenari==='Global2'&&+r.viti===2025)||{}).territori_per_50pct_pct;
     drawGrid($('deg-map'),u);
-    let urbanShare, ruralShare;
-    const regionRows=reg?cls.filter(r=>r.rajoni===U.emri):[];
-    const regionPopulation=d3.sum(regionRows,r=>+r.pop_2025);
-    const regionShare=key=>regionPopulation>0?d3.sum(regionRows,r=>+r[key]*+r.pop_2025)/regionPopulation:null;
-    if(mun){
-      urbanShare=C.pct_urbane;
-      ruralShare=C.pct_rurale;
-    }else if(reg){
-      urbanShare=regionShare('pct_urbane');
-      ruralShare=regionShare('pct_rurale');
-    }else{
-      const urban=d3.sum(deg.filter(r=>[30,23,22,21].includes(+r.kodi)),r=>+r.popullsia);
-      const rural=d3.sum(deg.filter(r=>[13,12,11].includes(+r.kodi)),r=>+r.popullsia);
-      const total=urban+rural;
-      urbanShare=total>0?100*urban/total:null;
-      ruralShare=total>0?100*rural/total:null;
-    }
-    const shareText=value=>Number.isFinite(value)?f1(value)+'%':'—';
+    const distribution=nat?nationalDistribution:populationDistribution(U);
+    const {urban:urbanShare,rural:ruralShare,center:centerShare}=distribution;
     $('urban-share').textContent=shareText(urbanShare);
     $('rural-share').textContent=shareText(ruralShare);
-    $('urban-rural-ratio').textContent=Number.isFinite(urbanShare)&&ruralShare>0?f1(100*urbanShare/ruralShare):'—';
+    $('urban-rural-ratio').textContent=urbanRuralRatio(distribution);
     $('urban-rural-note').textContent='Sipas klasifikimit DEGURBA, zonat urbane përfshijnë qytetet, qytezat dhe periferitë.'+
       (reg?' Shifrat rajonale janë vlerësime të peshuara sipas popullsisë së komunave.':'')+
       (ruralShare===0?' Raporti nuk llogaritet kur popullsia rurale është zero.':'');
@@ -358,7 +376,7 @@ function start(D){
       $('deg-h').textContent=`${U.emri} sipas DEGURBA: ${C.degurba_2025.toLowerCase()}`;
       $('deg-cap').textContent=`${f1(+C.pct_qender_urbane)}% e banorëve jetojnë në qendër urbane dhe ${f1(+C.pct_rurale)}% në zona rurale. Dendësia: ${f1(+C.dendesia_2025)} banorë/km². Ngjyrat: e kuqe = qendër urbane, kafe/okër = grumbuj urbanë, e verdhë = periurbane, gjelbër = rurale.`;
     }else if(reg){
-      $('deg-h').textContent=`Rajoni ${U.emri}: ${f1(regionShare('pct_qender_urbane'))}% e banorëve në qendra urbane`;
+      $('deg-h').textContent=`Rajoni ${U.emri}: ${f1(centerShare)}% e banorëve në qendra urbane`;
       $('deg-cap').textContent=`Klasifikimi i vendbanimeve në vitin 2025. Ngjyrat: e kuqe = qendër urbane, kafe/okër = grumbuj urbanë, e verdhë = periurbane, gjelbër = rurale.`;
     }else{
       $('deg-h').textContent=`Gjysma e popullsisë jeton në ${f1(t50)}% të territorit`;
@@ -382,15 +400,33 @@ function start(D){
       `Vlerësimet janë modele statistikore: të sakta për trende dhe shpërndarje, më pak të sakta për komunat e vogla.`,
       `Zgjidhni një edicion tjetër lart për 7 rajonet dhe 38 komunat.`
     ]);
-    // ---------- strip ----------
-    const st=$('strip');st.replaceChildren();
-    const T=(kick,bigTxt,head,body,ref,first,last)=>{const d=el('div','gz-c teaser'+(first?' first':'')+(last?' last':''));d.append(el('div','kick',kick),el('div','big',bigTxt),el('div','hl-sm',head),el('p','',body),el('span','page-ref',ref));st.append(d)};
-    T('Arsimi',pc(ed),'Fëmijët 5–14 vjeç deri në 2030',`Nga ${fI(e25)} në ${fI(e30)}.`,'Sektorët › Arsimi',true);
-    T('Shëndetësia',pc(chg(+b.n80,+c.n80)),'Të moshuarit 80+ deri 2030',`Nga ${fI(b.n80)} në ${fI(c.n80)}.`,'Sektorët › Shëndetësia');
-    T('Pensionet',f1(c.varesia_pleqerise),'Banorë 65+ për 100 banorë në moshë pune, 2030',`Nga ${f1(a.varesia_pleqerise)} në 2015.`,'Mosha & gjinia');
-    T('Tregu i punës',pc(chg(+b.n15_64,+c.n15_64)),'Popullsia 15–64 vjeç deri në 2030',`${fI(c.n15_64)} persona në moshë pune.`,'Sektorët › Puna');
-    T('Të rinjtë',pc(chg(+a.n15_24,+b.n15_24)),'Të rinjtë 15–24 vjeç, 2015–2025',`Nga ${fI(a.n15_24)} në ${fI(b.n15_24)}.`,'Sektorët › Biznesi');
-    T('Gjinia',f1(b.raporti_gjinor),'Meshkuj për 100 femra',`Fëmijë 0–4 vjeç për 1.000 gra 15–49 vjeç: ${fI(b.raporti_femije_gra)}.`,'Mosha & gjinia',false,true);
+    $('strip-title').textContent=`Treguesit e edicionit: ${LBL}`;
+    renderIndicators('strip',u,distribution);
+  }
+
+  function urbanRuralRatio({urban,rural}){
+    return Number.isFinite(urban)&&rural>0?f1(100*urban/rural):'—';
+  }
+
+  function renderIndicators(id,unit,distribution){
+    const a=I(unit,2015),b=I(unit,2025),c=I(unit,2030);
+    const cards=[
+      ['Arsimi',pc(chg(+b.n5_14,+c.n5_14)),'Fëmijët 5–14 vjeç deri në 2030',`Nga ${fI(b.n5_14)} në ${fI(c.n5_14)}.`,'Sektorët › Arsimi'],
+      ['Shëndetësia',pc(chg(+b.n80,+c.n80)),'Të moshuarit 80+ deri në 2030',`Nga ${fI(b.n80)} në ${fI(c.n80)}.`,'Sektorët › Shëndetësia'],
+      ['Pensionet',f1(c.varesia_pleqerise),'Banorë 65+ për 100 banorë në moshë pune, 2030',`Nga ${f1(a.varesia_pleqerise)} në 2015.`,'Mosha dhe gjinia'],
+      ['Tregu i punës',pc(chg(+b.n15_64,+c.n15_64)),'Popullsia 15–64 vjeç deri në 2030',`${fI(c.n15_64)} banorë në moshë pune.`,'Sektorët › Puna'],
+      ['Të rinjtë',pc(chg(+a.n15_24,+b.n15_24)),'Të rinjtë 15–24 vjeç, 2015–2025',`Nga ${fI(a.n15_24)} në ${fI(b.n15_24)}.`,'Sektorët › Biznesi'],
+      ['Gjinia',f1(b.raporti_gjinor),'Meshkuj për 100 femra',`Fëmijë 0–4 vjeç për 1.000 gra 15–49 vjeç: ${fI(b.raporti_femije_gra)}.`,'Mosha dhe gjinia'],
+      ['Urbanizimi',urbanRuralRatio(distribution),'Banorë urbanë për çdo 100 banorë ruralë',
+        `${shareText(distribution.urban)} në zona urbane · ${shareText(distribution.rural)} në zona rurale.`,'DEGURBA · 2025']
+    ];
+    $(id).replaceChildren(...cards.map(([category,value,title,body,reference],index)=>{
+      const card=el('div','gz-c teaser');
+      if(index===0) card.classList.add('first');
+      if(index===cards.length-1) card.classList.add('last');
+      card.append(el('div','kick',category),el('div','big',value),el('div','hl-sm',title),el('p','',body),el('span','page-ref',reference));
+      return card;
+    }));
   }
 
   // ---------- drawings ----------
