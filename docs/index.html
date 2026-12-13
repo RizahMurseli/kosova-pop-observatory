@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="style.css?v=edition1">
 <link rel="stylesheet" href="panel/kp.css?v=edition1">
 <link rel="stylesheet" href="atlas/atlas.css?v=edition1">
-<link rel="stylesheet" href="edition.css?v=edition1">
+<link rel="stylesheet" href="edition.css?v=print2">
 </head>
 <body>
 <a class="skip-link" href="#atlas" data-i18n="edition_skip">Kalo tek atlasi</a>
@@ -22,7 +22,7 @@
     <div class="lang" aria-label="Gjuha / Language"><button type="button" data-lang="sq" aria-pressed="true">SQ</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
   </div>
   <h1 data-i18n="edition_title">Popullsia e Kosovës</h1>
-  <p data-i18n="edition_deck">Ku jetojmë sot dhe si mund të ndryshojë popullsia deri më 2100?</p>
+  <p class="edition-mast-deck" data-i18n="edition_deck">Ku jetojmë sot dhe si mund të ndryshojë popullsia deri më 2100?</p>
 </header>
 <nav class="edition-nav" aria-label="Rubrikat / Sections">
   <a href="#atlas" data-i18n="t_atlas">Atlasi interaktiv</a>
@@ -35,13 +35,11 @@
 </nav>
 <main id="dash-root" class="edition-main">
 <div id="status" class="status" role="status"></div>
-<section id="overview" aria-label="Përmbledhje / Overview">
-  <div id="kpis" class="kpis"></div>
-</section>
+<div class="edition-front">
 <section id="atlas" class="edition-section">
   <div class="edition-section-head">
-    <div><h2 class="edition-heading" data-i18n="edition_atlas">Ku jeton popullsia</h2>
-    <p data-i18n="edition_atlas_deck">Zgjidh një komunë, rajon ose qelizë për të parë treguesit dhe trendin.</p></div>
+    <div><p class="edition-kicker" data-i18n="t_atlas">Atlasi interaktiv</p><h2 class="edition-heading" data-i18n="edition_atlas">Ku jeton popullsia</h2>
+    <p class="edition-copy" data-i18n="edition_atlas_deck">Zgjidh një komunë, rajon ose qelizë për të parë treguesit dhe trendin.</p></div>
     <a href="#map" data-i18n="edition_export_map">Harta për eksport dhe rasteri 100 m</a>
   </div>
   <div id="atlas-widget" class="atlas-widget layout">
@@ -78,6 +76,31 @@
   </section>
 
   </div>
+</section>
+<aside class="edition-briefs" aria-label="Në këtë botim / In this edition">
+  <article class="edition-brief">
+    <p class="edition-kicker" data-i18n="edition_future">Skenarët 2100</p>
+    <h2 data-i18n="print_future_head">Pesë skenarë për një vend</h2>
+    <p class="edition-copy" data-i18n="print_future_copy">Projeksionet e FuturePop ndjekin pesë rrugë të mundshme të zhvillimit. Shih si ndryshojnë popullsia kombëtare dhe përqendrimi urban me secilin skenar.</p>
+    <a href="#skenaret" data-i18n="print_future_link">Krahaso skenarët →</a>
+  </article>
+  <article class="edition-brief">
+    <p class="edition-kicker" data-i18n="edition_age">Mosha dhe gjinia</p>
+    <h2 data-i18n="print_age_head">Si ndryshon struktura e popullsisë?</h2>
+    <p class="edition-copy" data-i18n="print_age_copy">Krahaso piramidat e moshës sipas komunës dhe vitit. Ndiq veçmas fëmijët, popullsinë në moshë pune dhe banorët mbi 65 vjeç.</p>
+    <a href="#mosha" data-i18n="print_age_link">Shih piramidat →</a>
+  </article>
+  <article class="edition-brief">
+    <p class="edition-kicker">ASK · WorldPop</p>
+    <h2 data-i18n="print_census_head">Kur censusi dhe modeli japin shifra të ndryshme</h2>
+    <p class="edition-copy" data-i18n="print_census_copy">Krahaso regjistrimin e vitit 2024 me vlerësimin e WorldPop për të njëjtin vit, komunë për komunë.</p>
+    <a href="#cilesia" data-i18n="print_census_link">Shih dallimet dhe burimet →</a>
+  </article>
+</aside>
+</div>
+<section id="overview" aria-label="Përmbledhje / Overview">
+  <h2 class="edition-kicker" data-i18n="print_key_figures">Popullsia në shifra</h2>
+  <div id="kpis" class="kpis"></div>
 </section>
 <section id="skenaret" class="edition-section">
 <h2 class="edition-heading" data-i18n="edition_future">Skenarët 2100</h2>
@@ -550,7 +573,7 @@
 <script src="vendor/leaflet.js" defer></script>
 <script src="vendor/chart.umd.min.js" defer></script>
 <script src="vendor/d3.v7.min.js" defer></script>
-<script src="i18n.js?v=edition1" defer></script>
+<script src="i18n.js?v=print2" defer></script>
 <script src="demography.js" defer></script>
 <script src="app.js?v=edition1" defer></script>
 <script src="atlas/atlas.js?v=edition1" defer></script>

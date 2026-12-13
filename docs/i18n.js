@@ -1,5 +1,14 @@
 window.I18N = {
 sq: {
+  print_future_head:"Pesë skenarë për një vend",
+  print_future_copy:"Projeksionet e FuturePop ndjekin pesë rrugë të mundshme të zhvillimit. Shih si ndryshojnë popullsia kombëtare dhe përqendrimi urban me secilin skenar.",
+  print_future_link:"Krahaso skenarët →",
+  print_age_head:"Si ndryshon struktura e popullsisë?",
+  print_age_copy:"Krahaso piramidat e moshës sipas komunës dhe vitit. Ndiq veçmas fëmijët, popullsinë në moshë pune dhe banorët mbi 65 vjeç.",
+  print_age_link:"Shih piramidat →",
+  print_census_head:"Kur censusi dhe modeli japin shifra të ndryshme",
+  print_census_copy:"Krahaso regjistrimin e vitit 2024 me vlerësimin e WorldPop për të njëjtin vit, komunë për komunë.",
+  print_census_link:"Shih dallimet dhe burimet →", print_key_figures:"Popullsia në shifra",
   edition_title:"Popullsia e Kosovës", edition_deck:"Ku jetojmë sot dhe si mund të ndryshojë popullsia deri më 2100?",
   edition_skip:"Kalo tek atlasi", edition_atlas:"Ku jeton popullsia", edition_atlas_deck:"Zgjidh një komunë, rajon ose qelizë për të parë treguesit dhe trendin.",
   edition_future:"Skenarët 2100", edition_explore_scenarios:"Krahaso skenarët dhe ndryshimet në territor", edition_export_map:"Harta për eksport dhe rasteri 100 m",
@@ -68,6 +77,15 @@ sq: {
 <p>Bondarenko M. et al. (2025) Global 1km-grid population projections for 2025–2100 consistent with the SSP 3.2, v0.2. doi:10.5258/SOTON/WP00849 · Bondarenko M. et al. (2025) The spatial distribution of population 2015–2030, R2025A v1. doi:10.5258/SOTON/WP00839</p>`
 },
 en: {
+  print_future_head:"Five scenarios for one country",
+  print_future_copy:"FuturePop projects five possible development paths. See how the national population and urban concentration change under each scenario.",
+  print_future_link:"Compare the scenarios →",
+  print_age_head:"How is the age structure changing?",
+  print_age_copy:"Compare age pyramids by municipality and year. Explore the shares of children, working-age residents and people aged 65 and over.",
+  print_age_link:"Explore the age pyramids →",
+  print_census_head:"When the census and the model give different figures",
+  print_census_copy:"Compare the 2024 census with WorldPop estimates for the same year, municipality by municipality.",
+  print_census_link:"See the differences and sources →", print_key_figures:"Population in figures",
   edition_title:"Kosovo’s Population", edition_deck:"Where do people live today, and how could the population change by 2100?",
   edition_skip:"Skip to the atlas", edition_atlas:"Where people live", edition_atlas_deck:"Select a municipality, region or cell to see its indicators and trend.",
   edition_future:"2100 scenarios", edition_explore_scenarios:"Compare scenarios and geographic change", edition_export_map:"Map exports and 100 m raster",
