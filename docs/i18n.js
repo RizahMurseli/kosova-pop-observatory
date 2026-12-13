@@ -1,5 +1,10 @@
 window.I18N = {
 sq: {
+  edition_title:"Popullsia e Kosovës", edition_deck:"Ku jetojmë sot dhe si mund të ndryshojë popullsia deri më 2100?",
+  edition_skip:"Kalo tek atlasi", edition_atlas:"Ku jeton popullsia", edition_atlas_deck:"Zgjidh një komunë, rajon ose qelizë për të parë treguesit dhe trendin.",
+  edition_future:"Skenarët 2100", edition_explore_scenarios:"Krahaso skenarët dhe ndryshimet në territor", edition_export_map:"Harta për eksport dhe rasteri 100 m",
+  edition_urban:"Urbanizimi", edition_age:"Mosha dhe gjinia", edition_classes:"Klasifikimet", edition_sectors:"Sektorët",
+  edition_tools:"Punëtoria e të dhënave", edition_sources:"Burimet", edition_pipeline:"Si përditësohen të dhënat", edition_top:"↑ Në krye",
   title: "Popullsia e Kosovës", subtitle: "WorldPop · FuturePop · 2015–2100 · 38 komuna · 7 rajone",
   t_atlas: "Atlasi interaktiv",
   t_panel: "Paneli analitik",
@@ -63,6 +68,11 @@ sq: {
 <p>Bondarenko M. et al. (2025) Global 1km-grid population projections for 2025–2100 consistent with the SSP 3.2, v0.2. doi:10.5258/SOTON/WP00849 · Bondarenko M. et al. (2025) The spatial distribution of population 2015–2030, R2025A v1. doi:10.5258/SOTON/WP00839</p>`
 },
 en: {
+  edition_title:"Kosovo’s Population", edition_deck:"Where do people live today, and how could the population change by 2100?",
+  edition_skip:"Skip to the atlas", edition_atlas:"Where people live", edition_atlas_deck:"Select a municipality, region or cell to see its indicators and trend.",
+  edition_future:"2100 scenarios", edition_explore_scenarios:"Compare scenarios and geographic change", edition_export_map:"Map exports and 100 m raster",
+  edition_urban:"Urbanisation", edition_age:"Age and sex", edition_classes:"Classifications", edition_sectors:"Sectors",
+  edition_tools:"Data workshop", edition_sources:"Sources", edition_pipeline:"How the data is updated", edition_top:"↑ Back to top",
   title: "Kosovo Population Observatory", subtitle: "WorldPop · FuturePop · 2015–2100 · 38 municipalities · 7 regions",
   t_atlas: "Interactive atlas",
   t_panel: "Analytic panel",

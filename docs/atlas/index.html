@@ -1,56 +1,12 @@
 <!doctype html>
 <html lang="sq">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Atlasi i popullsisë · Kosova Pop Observatory</title>
-  <meta name="description" content="Eksploro popullsinë e Kosovës sipas komunave, rajoneve dhe gjashtëkëndëshave prej 1 km².">
-  <link rel="stylesheet" href="../vendor/leaflet.css">
-  <link rel="stylesheet" href="atlas.css">
-  <script defer src="../vendor/leaflet.js"></script>
-  <script defer src="../demography.js"></script>
-  <script defer src="atlas.js"></script>
-</head>
-<body>
-<header class="shell">
-  <a class="identity" href="../" aria-label="Kosova Pop Observatory"><span aria-hidden="true" class="mark">⬡</span><span>Kosova Pop Observatory</span></a>
-  <nav aria-label="Kosova Pop Observatory">
-    <a class="back" href="../" data-t="dashboard">Paneli i të dhënave</a>
-    <div class="language"><button type="button" data-lang="sq">SQ</button><button type="button" data-lang="en">EN</button></div>
-  </nav>
-</header>
-<main class="layout">
-  <aside class="sidebar">
-    <header><h1 data-t="title">Atlasi i popullsisë</h1></header>
-    <div class="search">
-      <label for="search" data-t="search">Gjej komunë ose rajon</label>
-      <input id="search" type="search" autocomplete="off" aria-controls="matches">
-      <div id="matches" class="matches" hidden></div>
-    </div>
-    <div class="controls">
-      <label><span data-t="dataset">Burimi</span><select id="dataset"></select></label>
-      <label><span data-t="year">Viti</span><select id="year"></select></label>
-      <label class="wide"><span data-t="metric">Treguesi</span><select id="metric"></select></label>
-    </div>
-    <section class="selection" aria-labelledby="place">
-      <div class="selection-top"><span id="selection-level"></span><button id="reset" type="button" data-t="reset">Krejt Kosova</button></div>
-      <h2 id="place">Kosova</h2>
-      <strong id="value">—</strong><div id="value-label"></div>
-      <dl class="facts"><div><dt data-t="population">Popullsia</dt><dd id="pop">—</dd></div><div><dt data-t="area">Sipërfaqja</dt><dd id="area">—</dd></div></dl>
-      <div class="trend"><span data-t="trend">Trendi i treguesit</span><canvas id="trend" role="img"></canvas><div id="trend-years"></div></div>
-    </section>
-    <details class="method"><summary data-t="method">Burimet dhe metoda</summary><p data-t="methodText"></p><a id="release" data-t="download" href="../#downloads">Shkarko të dhënat</a></details>
-  </aside>
-  <section class="map-shell" aria-label="Atlas">
-    <div id="map"></div>
-    <div class="layers" aria-label="Shtresa / Layer">
-      <button type="button" data-layer="municipalities" data-t="municipalities">Komunat</button>
-      <button type="button" data-layer="regions" data-t="regions">Rajonet</button>
-      <button type="button" data-layer="hex" data-t="hex">Hex 1 km²</button>
-    </div>
-    <p id="notice" role="status"></p>
-    <div class="legend" id="legend"><strong id="legend-title"></strong><div id="legend-bins"></div><small id="legend-note"></small></div>
-  </section>
-</main>
-</body>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlasi i popullsisë · Kosova Pop Observatory</title>
+<script>
+  const anchor = location.hash.slice(1);
+  const aliases = {};
+  location.replace(new URL("../" + location.search + "#" + (Object.hasOwn(aliases, anchor) ? aliases[anchor] : anchor || "atlas"), location.href));
+</script>
+<p><a href="../#atlas">Hap faqen e Observatorit</a></p>
 </html>

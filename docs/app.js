@@ -13,7 +13,10 @@ function t(k) { return (I18N[S.lang] && I18N[S.lang][k]) ?? (I18N.en[k] ?? k); }
 function applyI18n() {
   document.documentElement.lang = S.lang;
   document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
-  document.querySelectorAll(".lang button").forEach((b) => b.classList.toggle("on", b.dataset.lang === S.lang));
+  document.querySelectorAll(".lang button").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.lang === S.lang));
+  });
+  document.title = t("edition_title") + " · Kosova Pop Observatory";
   $("aboutBody").innerHTML = t("about");
 }
 const locale = () => (S.lang === "sq" ? "sq-AL" : "en-GB");
@@ -862,20 +865,18 @@ function renderDownloads() {
 }
 
 /* ================================================================== bootstrap */
-function setTab(id) {
-  document.querySelectorAll(".tab").forEach((s) => s.classList.toggle("on", s.id === id));
-  document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === id));
-  history.replaceState(null, "", "#" + id);
-  if (id === "map" && M.map) setTimeout(() => {
-    M.map.invalidateSize();
-    if (!M.fitted) { M.map.fitBounds(L.geoJSON(S.geo.muni).getBounds(), { padding: [10, 10] }); M.fitted = true; }
-  }, 50);
-  Object.values(S.charts).forEach((c) => c.resize());
+function expandLinkedTools() {
+  const target = $(location.hash.slice(1));
+  for (let node = target; node; node = node.parentElement) {
+    if (node instanceof HTMLDetailsElement) node.open = true;
+  }
+  if (target) requestAnimationFrame(() => target.scrollIntoView());
 }
 function renderAll() {
   applyI18n();
   renderOverview();
-  if (!M.map) initMap(); else { mapControls(); }
+  if (M.map) mapControls();
+  else if ($("map").open) initMap();
   initAnim(); initCharts(); initTables(); initAnalysis(); renderDownloads();
   const m = S.catalog?.manifest || {};
   const status = $("status");
@@ -886,8 +887,21 @@ function renderAll() {
   $("foot").innerHTML = `${t("updated")}: ${S.stats.updated} · ${g2} · ${fpv} · <a href="https://www.worldpop.org">WorldPop</a> (CC BY 4.0) · <a href="https://www.geoboundaries.org">geoBoundaries</a>`;
 }
 async function main() {
-  document.querySelectorAll("#tabs button").forEach((b) => (b.onclick = () => setTab(b.dataset.tab)));
-  document.querySelectorAll(".lang button").forEach((b) => (b.onclick = () => { S.lang = b.dataset.lang; localStorage.setItem("kpo_lang", S.lang); if (S.stats) renderAll(); else applyI18n(); }));
+  window.addEventListener("hashchange", expandLinkedTools);
+  expandLinkedTools();
+  $("map").addEventListener("toggle", () => {
+    if (!$("map").open || !S.stats) return;
+    if (!M.map) initMap();
+    else M.map.invalidateSize();
+  });
+  document.querySelectorAll(".lang button").forEach((button) => button.onclick = () => {
+    if (S.lang === button.dataset.lang) return;
+    S.lang = button.dataset.lang;
+    localStorage.setItem("kpo_lang", S.lang);
+    if (S.stats) renderAll();
+    else applyI18n();
+    document.dispatchEvent(new CustomEvent("kpo:language", { detail: S.lang }));
+  });
   document.addEventListener("click", (e) => {
     const c = e.target.closest("[data-export-chart]"); if (c) { const ch = S.charts[c.dataset.exportChart]; if (ch) download(`kosova_${c.dataset.exportChart}.png`, ch.toBase64Image("image/png", 1)); }
     const v = e.target.closest("[data-export-csv]"); if (v && CSV[v.dataset.exportCsv]) downloadCSV(`kosova_${v.dataset.exportCsv}.csv`, CSV[v.dataset.exportCsv]());
@@ -903,6 +917,5 @@ async function main() {
   $("status").textContent = ""; $("status").style.display = "none";
   Chart.defaults.font.family = "system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
   renderAll();
-  const h = location.hash.slice(1); if (h && $(h)?.classList.contains("tab")) setTab(h);
 }
 main();

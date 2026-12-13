@@ -1,6 +1,8 @@
+(function () {
 "use strict";
 
 const $ = (id) => document.getElementById(id);
+const widget = $("atlas-widget");
 const translation = {
   sq: {
     title: "Atlasi i popullsisë", dashboard: "Paneli i të dhënave", search: "Gjej komunë ose rajon", placeholder: "P.sh. Prishtinë",
@@ -36,7 +38,7 @@ const fmt = (value, digits = 0) => Number.isFinite(value)
   ? new Intl.NumberFormat(state.lang === "sq" ? "sq-AL" : "en-GB", { maximumFractionDigits: digits }).format(value)
   : "—";
 const getJSON = async (path) => {
-  const response = await fetch("../data/" + path);
+  const response = await fetch("data/" + path);
   if (!response.ok) throw new Error(path + ": " + response.status);
   return response.json();
 };
@@ -154,10 +156,7 @@ function drawTrend() {
 }
 
 function displayText() {
-  document.documentElement.lang = state.lang;
-  document.title = t("title") + " · Kosova Pop Observatory";
-  document.querySelectorAll("[data-t]").forEach((element) => { element.textContent = t(element.dataset.t); });
-  document.querySelectorAll("[data-lang]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.lang === state.lang)));
+  widget.querySelectorAll("[data-t]").forEach((element) => { element.textContent = t(element.dataset.t); });
   $("search").placeholder = t("placeholder");
 }
 
@@ -211,7 +210,33 @@ function drawTerritories() {
       layer.on("click", () => selectArea(id, true));
     },
   }).addTo(state.map);
+  drawPlaceLabels();
   renderLegend(stops);
+}
+
+function drawPlaceLabels() {
+  state.labels?.remove();
+  const source = state.layer === "hex" ? "municipalities" : state.layer;
+  const regionalCenters = new Set(["Prishtinë", "Pejë", "Prizren", "Gjakovë", "Ferizaj", "Gjilan", "Mitrovicë e Jugut"]);
+  const features = state.geo[source].features.filter((f) =>
+    source === "regions" || state.map.getZoom() >= 10 || regionalCenters.has(f.properties.name_sq)
+  ).sort((a, b) => b.properties.area_km2 - a.properties.area_km2);
+  const placed = [];
+  state.labels = L.layerGroup().addTo(state.map);
+  for (const feature of features) {
+    const [lon, lat] = labelPoint(feature.geometry);
+    const text = name(feature.properties.id);
+    const p = state.map.latLngToContainerPoint([lat, lon]);
+    const half = text.length * 3.4 + 5;
+    if (placed.some((q) => Math.abs(q.y - p.y) < 17 && Math.abs(q.x - p.x) < q.half + half)) continue;
+    placed.push({ x: p.x, y: p.y, half });
+    const label = document.createElement("span");
+    label.textContent = text;
+    L.marker([lat, lon], {
+      icon: L.divIcon({ className: "atlas-place-label", html: label, iconSize: [0, 0] }),
+      interactive: false, keyboard: false
+    }).addTo(state.labels);
+  }
 }
 
 // Spherical Lambert cylindrical equal-area projection in kilometres near Kosovo.
@@ -294,7 +319,10 @@ async function refresh() {
     $("notice").textContent = "";
     if (state.layer === "hex") await drawHex(revision);
     else drawTerritories();
-    if (revision === state.revision) state.outline?.bringToFront();
+    if (revision === state.revision) {
+      if (state.layer === "hex") drawPlaceLabels();
+      state.outline?.bringToFront();
+    }
   } catch (error) {
     if (revision === state.revision) $("notice").textContent = t("error");
     console.error(error);
@@ -303,17 +331,21 @@ async function refresh() {
 
 async function start() {
   displayText();
+  document.addEventListener("kpo:language", (event) => {
+    state.lang = event.detail;
+    displayText();
+  });
   $("notice").textContent = t("loading");
   try {
-    const [stats, municipalities, regions, catalog] = await Promise.all([
-      getJSON("stats.json"), getJSON("municipalities.geojson"), getJSON("regions.geojson"), getJSON("catalog.json").catch(() => null),
+    const [stats, municipalities, regions] = await Promise.all([
+      getJSON("stats.json"), getJSON("municipalities.geojson"), getJSON("regions.geojson"),
     ]);
     state.stats = stats;
     state.geo = { municipalities, regions };
     state.countryArea = regions.features.reduce((a, f) => a + f.properties.area_km2, 0);
     for (const feature of [...municipalities.features, ...regions.features]) state.features.set(feature.properties.id, feature);
-    if (catalog?.release_url?.startsWith("https://github.com/")) $("release").href = catalog.release_url;
-    state.map = L.map("map", { zoomControl: false, scrollWheelZoom: false, minZoom: 6, maxZoom: 14 });
+
+    state.map = L.map("atlasMap", { zoomControl: false, scrollWheelZoom: false, minZoom: 6, maxZoom: 14 });
     state.renderer = L.canvas({ padding: .5 });
     L.control.zoom({ position: "topright" }).addTo(state.map);
     L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
@@ -321,16 +353,16 @@ async function start() {
       maxZoom: 19,
     }).addTo(state.map);
     L.control.scale({ imperial: false }).addTo(state.map);
+    state.map.on("zoomend", drawPlaceLabels);
     state.countryBounds = L.geoJSON(municipalities).getBounds();
     selectArea("XK", true);
     document.querySelectorAll("[data-layer]").forEach((button) => button.onclick = () => {
       state.layer = button.dataset.layer;
       refresh();
     });
-    document.querySelectorAll("[data-lang]").forEach((button) => button.onclick = () => {
-      state.lang = button.dataset.lang;
-      localStorage.setItem("kpo_lang", state.lang);
-      displayText(); searchMatches(); refresh();
+    document.addEventListener("kpo:language", (event) => {
+      searchMatches();
+      refresh();
     });
     for (const key of ["dataset", "year", "metric"]) $(key).onchange = () => {
       state[key] = key === "year" ? Number($(key).value) : $(key).value;
@@ -358,3 +390,4 @@ async function start() {
   }
 }
 start();
+})();
