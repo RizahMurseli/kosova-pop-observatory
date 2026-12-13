@@ -41,7 +41,7 @@
     dendesia: { l: 'Dendësia (banorë/km²)', f: 'f1', log: true },
     ndryshimi_nga_2015_pct: { l: 'Ndryshimi nga 2015 (%)', f: 'pct', div: true },
     ndryshimi_vjetor_pct: { l: 'Ndryshimi vjetor (%)', f: 'pct', div: true },
-    mosha_mesatare: { l: 'Mosha mesatare (vjeç)', f: 'f1' },
+    mosha_mesatare: { l: 'Mosha mediane (vjeç)', f: 'f1' },
     p0_14_pct: { l: '0–14 vjeç (%)', f: 'f1' },
     p15_64_pct: { l: '15–64 vjeç (%)', f: 'f1' },
     p65_pct: { l: '65+ vjeç (%)', f: 'f1' },

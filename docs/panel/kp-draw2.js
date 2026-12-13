@@ -70,7 +70,7 @@
       c.append(l, v, e); el.appendChild(c);
     });
     const r = document.createElement('div'); r.className = 'kp-agec';
-    const l = document.createElement('span'); l.textContent = 'Mosha mesatare (vjeç)';
+    const l = document.createElement('span'); l.textContent = 'Mosha mediane (vjeç)';
     const v = document.createElement('b'); v.setAttribute('data-source', 'indicators'); v.setAttribute('data-field', 'mosha_mesatare'); v.setAttribute('data-where', `id=${st.ageUnit}&viti=${st.ageB}`); v.textContent = KP.f1(B.mosha_mesatare);
     const e = document.createElement('em'); e.textContent = `${st.ageA}: ${KP.f1(A.mosha_mesatare)} · ${B.faza_plakjes_OKB}`; e.style.color = 'var(--color-fg-muted)';
     r.append(l, v, e); el.appendChild(r);

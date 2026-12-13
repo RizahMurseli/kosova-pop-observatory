@@ -116,7 +116,7 @@ svg text{font-family:var(--body)}
   <header class="gz-mast">
     <div class="gz-ear l">«Të dhëna të hapura<br>për vendime të mira»</div>
     <div class="gz-title"><h1>Gazeta e Popullsisë</h1><p>Edicion i gjeneruar nga Kosova Pop Observatory · WorldPop · Censusi i ASK</p><strong class="gz-mast-credit">Autor i Gazetës: Rizah Murseli</strong></div>
-    <div class="gz-ear r"><h4>Moti demografik</h4><div id="weather"></div></div>
+    <div class="gz-ear r"><h4>Popullsia me një vështrim</h4><div id="weather"></div></div>
   </header>
   <div class="gz-folio"><span id="folio-l"></span><span id="folio-c"></span><span class="ed" id="folio-ed"></span><span>Çmimi: 0,00 € · CC BY 4.0</span></div>
 
@@ -169,6 +169,13 @@ svg text{font-family:var(--body)}
       <div id="deg-map"></div>
       <div class="credit">DEGURBA (Eurostat/OKB) në rrjetën 1 km · llogaritje e Kosova Pop Observatory</div>
       <figcaption><p class="cap-h" id="deg-h"></p><p class="cap" id="deg-cap"></p></figcaption>
+      <div class="box" aria-labelledby="urban-rural-title">
+        <h5 id="urban-rural-title">Popullsia urbane dhe rurale · 2025</h5>
+        <div class="kv"><span>Në zona urbane</span><b id="urban-share"></b></div>
+        <div class="kv"><span>Në zona rurale</span><b id="rural-share"></b></div>
+        <div class="kv"><span>Banorë urbanë për çdo 100 banorë ruralë</span><b id="urban-rural-ratio"></b></div>
+        <p class="cap" id="urban-rural-note"></p>
+      </div>
     </figure>
     <!-- row 4: land -->
     <article style="grid-column:1 / span 6;grid-row:4;border-top:1px solid var(--rule);margin-top:14px;padding-top:10px">
@@ -241,9 +248,9 @@ function start(D){
     const sc=D.scenarios.filter(r=>r.id===u);
     const S=(s,y)=>{const r=sc.find(r=>r.skenari===s&&+r.viti===y);return r?+r.popullsia:null};
     const w=$('weather');w.replaceChildren();
-    [[`Sot (2025):`,`mosha mesatare ${f1(b.mosha_mesatare)} vjeç; 65+ ${f1(b.p65_pct)}%.`],
-     [`Nesër (2030):`,`65+ ${f1(c.p65_pct)}%; popullsia ${sh(c.popullsia)}.`],
-     [`Klima afatgjatë:`,`SSP2 jep ${sh(S('SSP2',2100))} banorë në 2100.`]].forEach(([k,v])=>{const p=el('div');p.append(el('b','',k+' '),document.createTextNode(v));w.append(p)});
+    [[`Vlerësimi për 2025:`,`mosha mediane ${f1(b.mosha_mesatare)} vjeç; 65+ ${f1(b.p65_pct)}%.`],
+     [`Vlerësimi për 2030:`,`65+ ${f1(c.p65_pct)}%; popullsia ${sh(c.popullsia)}.`],
+     [`Skenari për 2100:`,`SSP2 jep ${sh(S('SSP2',2100))} banorë në 2100.`]].forEach(([k,v])=>{const p=el('div');p.append(el('b','',k+' '),document.createTextNode(v));w.append(p)});
     // ---------- census story ----------
     let cen,wp,est=false;
     if(nat){cen=+D.quality[0].vlera_b;wp=+D.quality[0].vlera_a}
@@ -256,7 +263,7 @@ function start(D){
     const cd=cls.map(r=>({n:r.komuna,v:+r.diferenca_me_censusin_pct})).sort((x,y)=>x.v-y.v);
     const big=cls.filter(r=>Math.abs(+r.diferenca_me_censusin_pct)>=20).length;
     paras('cen-txt',[
-      `${NE}, Regjistrimi i Popullsisë i vitit 2024 numëroi ${fI(cen)} banorë rezidentë. Modeli hapësinor WorldPop, mbi të cilin mbështetet kjo gazetë, jep për të njëjtin vit ${fI(wp)}${dif>0?', pra më shumë':' , pra më pak'} se numërimi zyrtar.`,
+      `${NE}, Regjistrimi i Popullsisë i vitit 2024 numëroi ${fI(cen)} banorë me vendbanim në këtë territor. Modeli hapësinor WorldPop, mbi të cilin mbështetet kjo gazetë, jep për të njëjtin vit ${fI(wp)}${dif>0?', pra më shumë':', pra më pak'} se numërimi zyrtar.`,
       est?`Kujdes: për komunat në veri, shifrat e censusit janë vlerësime të ASK, sepse regjistrimi atje u bojkotua në masë të madhe.`:null,
       mun?`Krahasuar me Censusin 2011 (${fI(C.censusi_2011)} banorë), ${U.emri} ndryshoi ${pc(+C.ndryshimi_censusit_2011_24_pct)} në trembëdhjetë vjet.`:
         `Në nivel komune diferencat janë shumë më të mëdha: nga ${pc(cd[0].v)} në ${cd[0].n} deri në ${pc(cd[cd.length-1].v)} në ${cd[cd.length-1].n}. Në ${big} nga 38 komuna devijimi kalon 20%.`,
@@ -264,10 +271,10 @@ function start(D){
     ]);
     // ---------- education ----------
     const e25=+b.n5_14,e30=+c.n5_14,ed=chg(e25,e30),cls25=Math.round(Math.abs(e30-e25)/25);
-    $('edu-h').textContent=ed<-1?'Klasat po zbrazen':ed>1?'Më shumë nxënës në bankat e shkollës':'Numri i nxënësve mbetet i qëndrueshëm';
-    $('edu-deck').textContent=`${fI(e25)} fëmijë 5–14 vjeç sot, ${fI(e30)} në 2030`;
+    $('edu-h').textContent=ed<-1?'Më pak fëmijë në moshë shkollore':ed>1?'Më shumë fëmijë në moshë shkollore':'Numri i fëmijëve në moshë shkollore mbetet i qëndrueshëm';
+    $('edu-deck').textContent=`${fI(e25)} fëmijë 5–14 vjeç në vitin 2025, ${fI(e30)} në 2030`;
     const eb=$('edu-box');eb.replaceChildren(el('h5','','Arsimi në shifra'));
-    [['Parashkollorët 0–4',b.n0_4,c.n0_4],['Shkollorët 5–14',b.n5_14,c.n5_14],['Shkolla e mesme 15–19',b.n15_19,c.n15_19]].forEach(([k,x,y])=>{
+    [['Fëmijët 0–4 vjeç',b.n0_4,c.n0_4],['Fëmijët 5–14 vjeç',b.n5_14,c.n5_14],['Të rinjtë 15–19 vjeç',b.n15_19,c.n15_19]].forEach(([k,x,y])=>{
       const r=el('div','kv');r.append(el('span','',k),el('b','',`${fI(x)} → ${fI(y)}`));eb.append(r)});
     const r2=el('div','kv');r2.append(el('span','','Klasa me 25 nxënës'),el('b','',`${ed<0?'−':'+'}${fI(cls25)}`));eb.append(r2);
     paras('edu-txt',[
@@ -287,7 +294,7 @@ function start(D){
     const rank=mun?munChg.slice().reverse().findIndex(m=>m.id===u)+1:null;
     paras('lead-txt',[
       `${NE} jetonin ${fI(a.popullsia)} banorë në vitin 2015, sipas vlerësimeve hapësinore të WorldPop Global2. Dhjetë vjet më vonë, në 2025, numri është ${fI(b.popullsia)}, ${ch<0?'një rënie':'një shtim'} prej ${fI(Math.abs(b.popullsia-a.popullsia))} vetash.`,
-      `Ndryshimi nuk është i njëtrajtshëm. Fëmijët 0–14 vjeç ${k25<k15?'u pakësuan':'u shtuan'} nga ${fI(k15)} në ${fI(k25)} (${pc(chg(k15,k25))}), ndërsa të moshuarit 65+ nga ${fI(a.n65)} në ${fI(b.n65)} (${pc(chg(+a.n65,+b.n65))}). Mosha mesatare u ngrit nga ${f1(a.mosha_mesatare)} në ${f1(b.mosha_mesatare)} vjeç.`,
+      `Ndryshimi nuk është i njëtrajtshëm. Fëmijët 0–14 vjeç ${k25<k15?'u pakësuan':'u shtuan'} nga ${fI(k15)} në ${fI(k25)} (${pc(chg(k15,k25))}), ndërsa të moshuarit 65+ nga ${fI(a.n65)} në ${fI(b.n65)} (${pc(chg(+a.n65,+b.n65))}). Mosha mediane u rrit nga ${f1(a.mosha_mesatare)} në ${f1(b.mosha_mesatare)} vjeç.`,
       `Për vitin 2030 modeli parashikon ${fI(c.popullsia)} banorë (${pc(chg(+b.popullsia,+c.popullsia))} krahasuar me 2025). Pjesa e të moshuarve do të arrijë ${f1(c.p65_pct)}%, nga ${f1(a.p65_pct)}% që ishte në 2015.`,
       mun?`Në renditjen e 38 komunave sipas ndryshimit të popullsisë, ${U.emri} zë vendin e ${rank}-të (1 = rritja më e madhe). Mesatarja kombëtare është ${pc(+I('XK',2025).ndryshimi_nga_2015_pct)}.`
          :`Rënien më të madhe e kanë ${munChg.slice(0,3).map(m=>`${m.n} (${pc(m.v)})`).join(', ')}. Rritjen më të madhe e kanë ${munChg.slice(-3).reverse().map(m=>`${m.n} (${pc(m.v)})`).join(', ')}.`,
@@ -306,16 +313,16 @@ function start(D){
     {const r=el('div','kv'),k=el('span');const sw=el('i');sw.style.cssText='display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:middle;background:#111';k.append(sw,document.createTextNode('Global2 2015–2030'));r.append(k,el('b','',''));sb.append(r)}
     paras('scn-txt',[
       `Në skenarin e mesëm (SSP2), ku trendet historike vazhdojnë, popullsia ${+pk.viti>2030&&+pk.viti<2100?`arrin kulmin rreth vitit ${pk.viti} me ${fI(pk.popullsia)} banorë dhe pastaj bie`:+pk.viti===2030?'bie pa pushim pas vitit 2030':'rritet deri në fund të shekullit'}, deri në ${fI(S('SSP2',2100))} në 2100.`,
-      `Diapazoni mes pesë skenarëve shkon nga ${fI(v21[0].v)} (${v21[0].s}) deri në ${fI(v21[4].v)} (${v21[4].s}). Skenarët nuk janë parashikime, por «çka-nëse» koherente për të testuar planet afatgjata: ujësjellës, rrjeti elektrik, spitale.`,
+      `Vlerësimet në pesë skenarët variojnë nga ${fI(v21[0].v)} (${v21[0].s}) deri në ${fI(v21[4].v)} (${v21[4].s}). Skenarët nuk janë parashikime, por «çka-nëse» koherente për të testuar planet afatgjata: ujësjellës, rrjeti elektrik, spitale.`,
       `Kujdes: skenarët nisin në 2030 nga një nivel tjetër prej vlerësimit vjetor, prandaj krahasohen trendet, jo vlerat e sakta.`
     ]);
     // ---------- ageing ----------
     const one=Math.max(2,Math.round(100/+b.p65_pct));
-    $('age-h').textContent=`1 në ${one} banorë është 65 vjeç e më i vjetër`;
+    $('age-h').textContent=`1 në ${one} banorë është 65 vjeç ose më shumë`;
     $('age-deck').textContent=`Varësia e pleqërisë: ${f1(b.varesia_pleqerise)} → ${f1(c.varesia_pleqerise)} të moshuar për 100 në moshë pune (2025–2030)`;
     drawPyr($('age-pyr'),u);
     paras('age-txt',[
-      `Sipas pragjeve të OKB-së, ${LBL} është në fazën «${b.faza_plakjes_OKB}». Të moshuarit 80+ ishin ${fI(a.n80)} në 2015, janë ${fI(b.n80)} sot dhe do të jenë ${fI(c.n80)} në 2030.`,
+      `Sipas pragjeve të OKB-së, ${LBL} është në fazën «${b.faza_plakjes_OKB}». Të moshuarit 80+ ishin ${fI(a.n80)} në 2015, ishin ${fI(b.n80)} në 2025 dhe do të jenë ${fI(c.n80)} në 2030.`,
       `Indeksi i plakjes, pra të moshuar për çdo 100 fëmijë, kalon nga ${f1(a.indeksi_plakjes)} në ${f1(c.indeksi_plakjes)}. Për shëndetësinë kjo do të thotë më shumë mjekësi familjare, shërbime në shtëpi dhe kujdes afatgjatë, sidomos në fshatrat ku të rinjtë largohen.`
     ]);
     // ---------- degurba ----------
@@ -323,29 +330,52 @@ function start(D){
     const dS=k=>+((deg.find(r=>+r.kodi===k)||{}).pjesa_pct||0);
     const t50=+(D.concentration.find(r=>r.skenari==='Global2'&&+r.viti===2025)||{}).territori_per_50pct_pct;
     drawGrid($('deg-map'),u);
+    let urbanShare, ruralShare;
+    const regionRows=reg?cls.filter(r=>r.rajoni===U.emri):[];
+    const regionPopulation=d3.sum(regionRows,r=>+r.pop_2025);
+    const regionShare=key=>regionPopulation>0?d3.sum(regionRows,r=>+r[key]*+r.pop_2025)/regionPopulation:null;
+    if(mun){
+      urbanShare=C.pct_urbane;
+      ruralShare=C.pct_rurale;
+    }else if(reg){
+      urbanShare=regionShare('pct_urbane');
+      ruralShare=regionShare('pct_rurale');
+    }else{
+      const urban=d3.sum(deg.filter(r=>[30,23,22,21].includes(+r.kodi)),r=>+r.popullsia);
+      const rural=d3.sum(deg.filter(r=>[13,12,11].includes(+r.kodi)),r=>+r.popullsia);
+      const total=urban+rural;
+      urbanShare=total>0?100*urban/total:null;
+      ruralShare=total>0?100*rural/total:null;
+    }
+    const shareText=value=>Number.isFinite(value)?f1(value)+'%':'—';
+    $('urban-share').textContent=shareText(urbanShare);
+    $('rural-share').textContent=shareText(ruralShare);
+    $('urban-rural-ratio').textContent=Number.isFinite(urbanShare)&&ruralShare>0?f1(100*urbanShare/ruralShare):'—';
+    $('urban-rural-note').textContent='Sipas klasifikimit DEGURBA, zonat urbane përfshijnë qytetet, qytezat dhe periferitë.'+
+      (reg?' Shifrat rajonale janë vlerësime të peshuara sipas popullsisë së komunave.':'')+
+      (ruralShare===0?' Raporti nuk llogaritet kur popullsia rurale është zero.':'');
     if(mun){
       $('deg-h').textContent=`${U.emri} sipas DEGURBA: ${C.degurba_2025.toLowerCase()}`;
-      $('deg-cap').textContent=`${f1(+C.pct_qender_urbane)}% e banorëve jetojnë në qendër urbane dhe ${f1(+C.pct_rurale)}% në qeliza rurale. Dendësia: ${f1(+C.dendesia_2025)} banorë/km². Ngjyrat: e kuqe = qendër urbane, kafe/okër = grumbuj urbanë, e verdhë = periurbane, gjelbër = rurale.`;
+      $('deg-cap').textContent=`${f1(+C.pct_qender_urbane)}% e banorëve jetojnë në qendër urbane dhe ${f1(+C.pct_rurale)}% në zona rurale. Dendësia: ${f1(+C.dendesia_2025)} banorë/km². Ngjyrat: e kuqe = qendër urbane, kafe/okër = grumbuj urbanë, e verdhë = periurbane, gjelbër = rurale.`;
     }else if(reg){
-      const rr=cls.filter(r=>r.rajoni===U.emri),P=d3.sum(rr,r=>+r.pop_2025),wa=k=>d3.sum(rr,r=>+r[k]*+r.pop_2025)/P;
-      $('deg-h').textContent=`Rajoni ${U.emri}: ${f1(wa('pct_qender_urbane'))}% e banorëve në qendra urbane`;
-      $('deg-cap').textContent=`${f1(wa('pct_urbane'))}% jetojnë në qeliza urbane (qendra, grumbuj dhe periurbane) dhe ${f1(wa('pct_rurale'))}% në qeliza rurale, mesatare e ponderuar e ${rr.length} komunave (2025). Ngjyrat: e kuqe = qendër urbane, kafe/okër = grumbuj urbanë, e verdhë = periurbane, gjelbër = rurale.`;
+      $('deg-h').textContent=`Rajoni ${U.emri}: ${f1(regionShare('pct_qender_urbane'))}% e banorëve në qendra urbane`;
+      $('deg-cap').textContent=`Klasifikimi i vendbanimeve në vitin 2025. Ngjyrat: e kuqe = qendër urbane, kafe/okër = grumbuj urbanë, e verdhë = periurbane, gjelbër = rurale.`;
     }else{
       $('deg-h').textContent=`Gjysma e popullsisë jeton në ${f1(t50)}% të territorit`;
-      $('deg-cap').textContent=`${f1(dS(30))}% e banorëve jetojnë në qendra urbane, ${f1(dS(23)+dS(22)+dS(21))}% në grumbuj urbanë dhe periurbanë, ${f1(dS(13)+dS(12)+dS(11))}% në zona rurale (2025). Ngjyrat: e kuqe = qendër urbane, kafe/okër = grumbuj urbanë, e verdhë = periurbane, gjelbër = rurale.`;
+      $('deg-cap').textContent=`${f1(dS(30))}% e banorëve jetojnë në qendra urbane, ${f1(dS(23)+dS(22)+dS(21))}% në qyteza dhe periferi, ${f1(dS(13)+dS(12)+dS(11))}% në zona rurale (2025). Ngjyrat: e kuqe = qendër urbane, kafe/okër = grumbuj urbanë, e verdhë = periurbane, gjelbër = rurale.`;
     }
     // ---------- land ----------
     const sprawl=cls.filter(r=>r.sdg1131_klasa==='Zgjerim urban me popullsi në rënie');
     const m15=+a.m2_banuar_per_banor,m25=+b.m2_banuar_per_banor;
-    const LANDH={'Zgjerim urban me popullsi në rënie':'vendbanimi zgjerohet, banorët pakësohen','Tkurrje e njëkohshme':'tkurren njëkohësisht toka e banuar dhe popullsia','Rritje e popullsisë pa zgjerim':'popullsia rritet pa zgjerim të vendbanimit','Rritje kompakte (raporti < 1)':'popullsia rritet më shpejt se toka e banuar','Zgjerim i shpejtë (raporti > 1)':'toka e banuar zgjerohet më shpejt se popullsia'};
+    const LANDH={'Zgjerim urban me popullsi në rënie':'vendbanimi zgjerohet, banorët pakësohen','Tkurrje e njëkohshme':'zvogëlohen sipërfaqja e banuar dhe popullsia','Rritje e popullsisë pa zgjerim':'popullsia rritet pa zgjerim të vendbanimit','Rritje kompakte (raporti < 1)':'popullsia rritet më shpejt se sipërfaqja e banuar','Zgjerim i shpejtë (raporti > 1)':'sipërfaqja e banuar zgjerohet më shpejt se rritet popullsia'};
     $('land-h').textContent=mun?`${U.emri}: ${LANDH[C.sdg1131_klasa]||C.sdg1131_klasa}`:`Vendbanimet zgjerohen ndërsa banorët pakësohen në ${sprawl.length} nga 38 komuna`;
     paras('land-txt',[
-      `Treguesi SDG 11.3.1 i Kombeve të Bashkuara krahason sa shpejt rritet toka e banuar me sa shpejt rritet popullsia. ${NE}, sipërfaqja e banuar për banor kaloi nga ${fI(m15)} m² në 2015 në ${fI(m25)} m² në 2025 (${pc(chg(m15,m25))}).`,
-      mun?`Norma vjetore e zgjerimit të tokës së banuar është ${f2(+C.sdg1131_lcr_pct)}%, ndërsa ajo e popullsisë ${f2(+C.sdg1131_pgr_pct)}%. Kur popullsia bie dhe vendbanimi zgjerohet, i njëjti rrjet rrugësh, ujësjellësi dhe kanalizimi shërben gjithnjë më pak njerëz.`
+      `Treguesi SDG 11.3.1 i Kombeve të Bashkuara krahason ritmin e zgjerimit të sipërfaqes së banuar me ritmin e rritjes së popullsisë. ${NE}, sipërfaqja e banuar për banor kaloi nga ${fI(m15)} m² në 2015 në ${fI(m25)} m² në 2025 (${pc(chg(m15,m25))}).`,
+      mun?`Ndryshimi vjetor i sipërfaqes së banuar është ${f2(+C.sdg1131_lcr_pct)}%, ndërsa ajo e popullsisë ${f2(+C.sdg1131_pgr_pct)}%. Kur popullsia bie dhe vendbanimi zgjerohet, i njëjti rrjet rrugësh, ujësjellësi dhe kanalizimi shërben gjithnjë më pak njerëz.`
          :`Komunat ku vendbanimi zgjerohet ndërsa popullsia bie janë: ${sprawl.map(r=>r.komuna).join(', ')}. Këtu i njëjti rrjet rrugësh, ujësjellësi dhe kanalizimi shërben gjithnjë më pak njerëz.`,
       `Pasoja praktike është kosto më e lartë për banor për mirëmbajtjen e infrastrukturës dhe shërbime publike më të shtrenjta, si mbledhja e mbeturinave, transporti dhe ndriçimi.`,
-      `Përgjigja e planifikimit është densifikimi i qendrave ekzistuese, rinovimi i banesave të zbrazëta para ndërtimit të reja dhe kufizimi i zgjerimit në tokë bujqësore.`,
-      `«Sipërfaqja e banuar» këtu llogaritet si qelizat 100 m ku WorldPop vendos banorë, jo si gjurmë ndërtesash. Treguesi lexohet si drejtim i trendit, jo si matje kadastrale.`
+      `Përgjigja e planifikimit është shfrytëzimi më i mirë i hapësirës brenda vendbanimeve ekzistuese, rinovimi i banesave të zbrazëta para ndërtimit të reja dhe kufizimi i zgjerimit në tokë bujqësore.`,
+      `Sipërfaqja e banuar është shuma e sipërfaqeve të qelizave 100 × 100 m ku modeli WorldPop vlerëson se jetojnë banorë. Treguesi përshkruan ndryshimin e shtrirjes së vendbanimeve.`
     ]);
     paras('note-txt',[
       `Kjo faqe gjenerohet automatikisht nga të dhënat e hapura të WorldPop dhe Censusi i ASK. Asnjë shifër nuk shkruhet me dorë.`,
@@ -355,12 +385,12 @@ function start(D){
     // ---------- strip ----------
     const st=$('strip');st.replaceChildren();
     const T=(kick,bigTxt,head,body,ref,first,last)=>{const d=el('div','gz-c teaser'+(first?' first':'')+(last?' last':''));d.append(el('div','kick',kick),el('div','big',bigTxt),el('div','hl-sm',head),el('p','',body),el('span','page-ref',ref));st.append(d)};
-    T('Arsimi',pc(ed),'Nxënësit 5–14 deri 2030',`Nga ${fI(e25)} në ${fI(e30)}.`,'Sektorët › Arsimi',true);
+    T('Arsimi',pc(ed),'Fëmijët 5–14 vjeç deri në 2030',`Nga ${fI(e25)} në ${fI(e30)}.`,'Sektorët › Arsimi',true);
     T('Shëndetësia',pc(chg(+b.n80,+c.n80)),'Të moshuarit 80+ deri 2030',`Nga ${fI(b.n80)} në ${fI(c.n80)}.`,'Sektorët › Shëndetësia');
-    T('Pensionet',f1(c.varesia_pleqerise),'Të moshuar për 100 punëtorë, 2030',`Nga ${f1(a.varesia_pleqerise)} në 2015.`,'Mosha & gjinia');
-    T('Tregu i punës',pc(chg(+b.n15_64,+c.n15_64)),'Mosha 15–64 deri 2030',`${fI(c.n15_64)} persona në moshë pune.`,'Sektorët › Puna');
-    T('Të rinjtë',pc(chg(+a.n15_24,+b.n15_24)),'Mosha 15–24, 2015–2025',`Nga ${fI(a.n15_24)} në ${fI(b.n15_24)}.`,'Sektorët › Biznesi');
-    T('Gjinia',f1(b.raporti_gjinor),'Meshkuj për 100 femra',`Fëmijë 0–4 për 1.000 gra 15–49: ${fI(b.raporti_femije_gra)}.`,'Mosha & gjinia',false,true);
+    T('Pensionet',f1(c.varesia_pleqerise),'Banorë 65+ për 100 banorë në moshë pune, 2030',`Nga ${f1(a.varesia_pleqerise)} në 2015.`,'Mosha & gjinia');
+    T('Tregu i punës',pc(chg(+b.n15_64,+c.n15_64)),'Popullsia 15–64 vjeç deri në 2030',`${fI(c.n15_64)} persona në moshë pune.`,'Sektorët › Puna');
+    T('Të rinjtë',pc(chg(+a.n15_24,+b.n15_24)),'Të rinjtë 15–24 vjeç, 2015–2025',`Nga ${fI(a.n15_24)} në ${fI(b.n15_24)}.`,'Sektorët › Biznesi');
+    T('Gjinia',f1(b.raporti_gjinor),'Meshkuj për 100 femra',`Fëmijë 0–4 vjeç për 1.000 gra 15–49 vjeç: ${fI(b.raporti_femije_gra)}.`,'Mosha & gjinia',false,true);
   }
 
   // ---------- drawings ----------
