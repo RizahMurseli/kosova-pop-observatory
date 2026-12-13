@@ -2,11 +2,39 @@
 (function () {
   const KP = window.KP;
 
+  const mapGeometry = new WeakMap();
+
+  function forD3(geo) {
+    if (mapGeometry.has(geo)) return mapGeometry.get(geo);
+    // D3 expects clockwise exteriors for polygons smaller than a hemisphere.
+    const polygon = (rings) => rings.map((ring, index) => {
+      const area = d3.geoArea({ type: 'Polygon', coordinates: [ring] });
+      return (area > 2 * Math.PI) === (index === 0) ? [...ring].reverse() : ring;
+    });
+    const normalized = { ...geo, features: geo.features.map((feature) => {
+      const { type, coordinates } = feature.geometry;
+      return { ...feature, geometry: { type, coordinates: type === 'Polygon'
+        ? polygon(coordinates) : coordinates.map(polygon) } };
+    }) };
+    mapGeometry.set(geo, normalized);
+    return normalized;
+  }
+
+  function mapDetail(el, hint) {
+    const detail = document.createElement('p');
+    detail.className = 'kp-map-detail';
+    detail.setAttribute('aria-live', 'polite');
+    detail.textContent = hint;
+    el.appendChild(detail);
+    return (lines) => { detail.textContent = lines.map((line) => line.text).filter(Boolean).join(' · '); };
+  }
+
   // ---------- choropleth ----------
   dash.draw('map', (el) => {
     if (KP.fail(el, ['indicators', 'geo'])) return;
-    const rows = KP.rows('indicators'), geo = KP.rows('geo') || dash.data('geo').data;
-    if (!rows || !geo || !geo.features) { KP.dash(el); return; }
+    const rows = KP.rows('indicators'), rawGeo = KP.rows('geo') || dash.data('geo').data;
+    if (!rows || !rawGeo?.features) { KP.dash(el); return; }
+    const geo = forD3(rawGeo);
     const st = KP.state, M = KP.METRICS[st.metric];
     const vals = new Map(rows.filter((d) => d.nivel === 'komunë' && +d.viti === st.year).map((d) => [d.id, d]));
     const nat = rows.find((d) => d.id === 'XK' && +d.viti === st.year);
@@ -14,40 +42,56 @@
     const W = Math.max(280, el.clientWidth), H = Math.round(Math.min(620, W * 1.0));
     const proj = d3.geoMercator().fitExtent([[8, 8], [W - 8, H - 8]], geo);
     const path = d3.geoPath(proj);
-    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'group')
       .attr('aria-label', `${M.l} sipas komunës, ${st.year}`);
-    const vs = [...vals.values()].map((d) => +d[st.metric]).filter((v) => v !== null && !Number.isNaN(v));
+    const vs = [...vals.values()].map((d) => d[st.metric]).filter(Number.isFinite);
     let color, lo = d3.min(vs), hi = d3.max(vs), ramp;
     if (M.div) {
       const m = Math.max(Math.abs(lo), Math.abs(hi)) || 1;
       color = d3.scaleDiverging([-m, 0, m], (t) => d3.interpolateRdBu(t));
       ramp = d3.range(0, 1.01, 0.1).map((t) => d3.interpolateRdBu(t)); lo = -m; hi = m;
     } else if (M.log && lo > 0) {
-      color = d3.scaleSequentialLog([lo, hi], (t) => d3.interpolateYlGnBu(0.12 + t * 0.88));
-      ramp = d3.range(0, 1.01, 0.1).map((t) => d3.interpolateYlGnBu(0.12 + t * 0.88));
+      color = d3.scaleSequentialLog([lo, hi], (t) => d3.interpolateBlues(0.22 + t * 0.78));
+      ramp = d3.range(0, 1.01, 0.1).map((t) => d3.interpolateBlues(0.22 + t * 0.78));
     } else {
-      color = d3.scaleSequential([lo, hi], (t) => d3.interpolateYlGnBu(0.12 + t * 0.88));
-      ramp = d3.range(0, 1.01, 0.1).map((t) => d3.interpolateYlGnBu(0.12 + t * 0.88));
+      color = d3.scaleSequential([lo, hi], (t) => d3.interpolateBlues(0.22 + t * 0.78));
+      ramp = d3.range(0, 1.01, 0.1).map((t) => d3.interpolateBlues(0.22 + t * 0.78));
     }
     const tip = KP.tip(el);
+    function describe(f) {
+      const r = vals.get(f.properties.id);
+      return [{ text: f.properties.emri }, { text: r?.rajoni ? `Rajoni ${r.rajoni}` : '' },
+        { text: `${M.l}: ${KP.fmt(M.f, r?.[st.metric])}` },
+        { text: `Kosova: ${KP.fmt(M.f, nat?.[st.metric])}` },
+        { text: `Popullsia: ${KP.fmt('int', r?.popullsia)}` }];
+    }
     svg.append('g').selectAll('path').data(geo.features).join('path').attr('d', path)
-      .attr('fill', (f) => { const r = vals.get(f.properties.id); return r && r[st.metric] !== null ? color(+r[st.metric]) : 'var(--cds-chart-muted)'; })
+      .attr('fill', (f) => {
+        const value = vals.get(f.properties.id)?.[st.metric];
+        return Number.isFinite(value) ? color(value) : 'var(--cds-chart-muted)';
+      })
+      .attr('tabindex', 0).attr('role', 'button').attr('aria-label', (f) => f.properties.emri)
       .style('stroke', 'var(--color-panel)').attr('stroke-width', 0.8)
       .on('pointermove', function (ev, f) {
+        if (ev.pointerType === 'touch') return;
         d3.select(this).style('stroke', 'var(--color-fg)').attr('stroke-width', 1.6).raise();
-        const r = vals.get(f.properties.id);
-        tip.show(ev, [{ text: f.properties.emri }, { text: r ? `${r.rajoni ? 'Rajoni ' + r.rajoni : ''}` : '' },
-          { text: `${M.l}: ${r ? KP.fmt(M.f, r[st.metric]) : '—'}` },
-          { text: `Kosova: ${nat ? KP.fmt(M.f, nat[st.metric]) : '—'}` },
-          { text: `Popullsia: ${r ? KP.fInt(r.popullsia) : '—'}` }]);
+        tip.show(ev, describe(f));
       })
-      .on('pointerleave', function () { d3.select(this).style('stroke', 'var(--color-panel)').attr('stroke-width', 0.8); tip.hide(); });
+      .on('pointerleave', function () { d3.select(this).style('stroke', 'var(--color-panel)').attr('stroke-width', 0.8); tip.hide(); })
+      .on('click', (ev, f) => showDetail(describe(f)))
+      .on('keydown', (ev, f) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          showDetail(describe(f));
+        }
+      });
     const lg = document.createElement('div'); lg.className = 'kp-ramp';
     const a = document.createElement('span'); a.textContent = KP.fmt(M.f, lo);
     const i = document.createElement('i'); i.style.background = `linear-gradient(90deg,${ramp.join(',')})`;
     const b = document.createElement('span'); b.textContent = KP.fmt(M.f, hi);
     const n = document.createElement('span'); n.textContent = `${M.l} · ${st.year}${M.log ? ' · shkallë logaritmike' : ''}`;
     lg.append(a, i, b, n); el.appendChild(lg);
+    const showDetail = mapDetail(el, 'Zgjidhni një komunë për të parë vlerën.');
     KP.unskel(el);
   });
 
@@ -58,7 +102,7 @@
     if (KP.fail(el, ['grid', 'geo'])) return;
     const gs = dash.data('grid'), gg = dash.data('geo');
     if (gs.status !== 'ok' || gg.status !== 'ok') { KP.dash(el); return; }
-    const g = gs.data, geo = gg.data, code = g.years[KP.state.gridKey];
+    const g = gs.data, geo = forD3(gg.data), code = g.years[KP.state.gridKey];
     if (!code) { KP.dash(el); return; }
     el.replaceChildren();
     const W = Math.max(280, el.clientWidth), H = Math.round(Math.min(620, W * 1.0));
@@ -79,17 +123,21 @@
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).style('position', 'absolute').style('left', 0).style('top', 0).attr('aria-hidden', 'true');
     const path = d3.geoPath(proj);
     const tip = KP.tip(el);
+    function describe(ev, f) {
+      const ll = proj.invert(d3.pointer(ev, svg.node()));
+      const j = Math.floor((ll[0] - g.west) / g.dx), i = Math.floor((g.north - ll[1]) / g.dy);
+      const c = i >= 0 && i < g.h && j >= 0 && j < g.w ? code[i * g.w + j] : '.';
+      const name = DORDER.find(([letter]) => letter === c)?.[1];
+      return [{ text: f.properties.emri }, { text: name ? `Qeliza: ${g.classes[name]}` : 'Qeliza pa klasifikim' }];
+    }
     svg.append('g').selectAll('path').data(geo.features).join('path').attr('d', path).attr('fill', 'transparent')
       .style('stroke', 'rgba(60,60,60,.55)').attr('stroke-width', 0.6)
-      .on('pointermove', function (ev, f) {
-        const [px, py] = d3.pointer(ev, svg.node());
-        const ll = proj.invert([px, py]);
-        const j = Math.floor((ll[0] - g.west) / g.dx), i = Math.floor((g.north - ll[1]) / g.dy);
-        const c = code[i * g.w + j];
-        const name = (DORDER.find((d) => d[0] === c) || [])[1];
-        tip.show(ev, [{ text: f.properties.emri }, { text: name ? `Qeliza: ${g.classes[name]}` : '' }]);
+      .on('pointermove', (ev, f) => {
+        if (ev.pointerType !== 'touch') tip.show(ev, describe(ev, f));
       })
-      .on('pointerleave', () => tip.hide());
+      .on('pointerleave', () => tip.hide())
+      .on('click', (ev, f) => showDetail(describe(ev, f)));
+    const showDetail = mapDetail(el, 'Zgjidhni një qelizë për të parë klasën DEGURBA.');
     KP.unskel(el);
   });
 

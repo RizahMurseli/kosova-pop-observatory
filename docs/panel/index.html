@@ -7,7 +7,7 @@
 <meta name="description" content="Panel analitik për popullsinë e Kosovës: tregues demografikë, DEGURBA, skenarët SSP, klasifikime standarde dhe përdorimi sipas sektorëve.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23244a8f'/%3E%3Cpath d='M8 22V15h4v7zm6 0V10h4v12zm6 0V7h4v15z' fill='white'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="tokens.css">
-<link rel="stylesheet" href="kp.css">
+<link rel="stylesheet" href="kp.css?v=map2">
 </head>
 <body>
 <div id="dash-root">
@@ -134,7 +134,7 @@
         </label>
       </div>
     </div>
-    <div class='kp-map' data-draw='map' data-source='indicators geo' role='img' aria-label='Hartë koropletike e komunave të Kosovës sipas treguesit të zgjedhur'></div>
+    <div class='kp-map' data-draw='map' data-source='indicators geo' role='group' aria-label='Hartë koropletike e komunave të Kosovës sipas treguesit të zgjedhur'></div>
   </div>
 
   <div class='kp-card' id='harta-degurba' data-embeddable>
@@ -153,7 +153,7 @@
     </div>
     <p class='kp-note'>Metoda e Eurostat / OKB (2020): qendër urbane = qeliza fqinje me ≥ 1 500 banorë/km² dhe ≥ 50 000 banorë gjithsej; grumbull urban = ≥ 300/km² dhe ≥ 5 000; fshat = ≥ 300/km² dhe 500–4 999; rurale me dendësi të ulët = ≥ 50/km².</p>
     <div class='kp-grid-map'>
-      <div class='kp-map' data-draw='grid' data-source='grid geo' role='img' aria-label='Hartë e klasave DEGURBA në rrjetën 1 km'></div>
+      <div class='kp-map' data-draw='grid' data-source='grid geo' role='group' aria-label='Hartë e klasave DEGURBA në rrjetën 1 km'></div>
       <div class='kp-legend-tbl' data-draw='gridshare' data-source='degurba'></div>
     </div>
   </div>
@@ -453,7 +453,7 @@
 <script src="../vendor/d3.v7.min.js"></script>
 <script src="dash-shim.js"></script>
 <script src="kp-core.js"></script>
-<script src="kp-draw1.js"></script>
+<script src="kp-draw1.js?v=map2"></script>
 <script src="kp-draw2.js"></script>
 </body>
 </html>

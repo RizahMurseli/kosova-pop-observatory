@@ -97,3 +97,6 @@
   .kp-sec#permbledhje{break-before:auto}
   .kp-tblscroll{max-height:none}
 }
+
+.kp-map-detail{margin:10px 0 0;font-size:var(--cds-font-size-caption);color:var(--color-fg)}
+.kp-map path[role=button]{cursor:pointer}
