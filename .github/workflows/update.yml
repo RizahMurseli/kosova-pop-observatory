@@ -5,6 +5,10 @@ on:
     - cron: "17 3 * * 1"        # every Monday 03:17 UTC: check WorldPop for new releases
   workflow_dispatch:
     inputs:
+      site_only:
+        description: "Publish frontend changes with the latest verified data release"
+        type: boolean
+        default: false
       population_only:
         description: "Initial publication with real Global2 data only (requires no prior release)"
         type: boolean
@@ -37,16 +41,19 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Free disk space (FuturePop global zips are large)
+        if: inputs.site_only != true
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
           df -h /
 
       - uses: actions/setup-python@v5
+        if: inputs.site_only != true
         with:
           python-version: "3.12"
           cache: pip
 
       - run: pip install -r requirements.txt
+        if: inputs.site_only != true
 
       - name: Is there a previous data release?
         id: prev
@@ -56,6 +63,7 @@ jobs:
           echo "previous data release: ${TAG:-none}"
 
       - name: Check WorldPop and rebuild if something new was published
+        if: inputs.site_only != true
         id: build
         run: |
           ARGS=""
@@ -84,10 +92,15 @@ jobs:
           git commit -m "data: $TAG [skip ci]" || true
           git push || true
 
-      - name: Reuse latest data release (no WorldPop change)
+      - name: Reuse latest data release
         if: steps.build.outputs.changed != 'true'
         run: |
-          gh release download "${{ steps.prev.outputs.tag }}" -p site_data.tar.gz -D /tmp
+          TAG="${{ steps.prev.outputs.tag }}"
+          if [ -z "$TAG" ]; then
+            echo "::error::No data release is available for a site-only deployment."
+            exit 1
+          fi
+          gh release download "$TAG" -p site_data.tar.gz -D /tmp
           tar xzf /tmp/site_data.tar.gz
 
       - name: Assemble site

@@ -1,6 +1,7 @@
 window.I18N = {
 sq: {
   title: "Popullsia e Kosovës", subtitle: "WorldPop · FuturePop · 2015–2100 · 38 komuna · 7 rajone",
+  t_atlas: "Atlasi interaktiv",
   t_overview: "Përmbledhje", t_map: "Harta", t_anim: "Animacion", t_charts: "Grafikë", t_tables: "Tabela",
   t_analysis: "Analiza", t_downloads: "Shkarko", t_about: "Rreth",
   nat_trend: "Popullsia e Kosovës, 2015–2100",
@@ -61,6 +62,7 @@ sq: {
 },
 en: {
   title: "Kosovo Population Observatory", subtitle: "WorldPop · FuturePop · 2015–2100 · 38 municipalities · 7 regions",
+  t_atlas: "Interactive atlas",
   t_overview: "Overview", t_map: "Map", t_anim: "Animation", t_charts: "Charts", t_tables: "Tables",
   t_analysis: "Analysis", t_downloads: "Download", t_about: "About",
   nat_trend: "Population of Kosovo, 2015–2100",

@@ -79,3 +79,5 @@ footer{text-align:center;color:var(--muted);font-size:.78rem;padding:18px}
   .mapwrap{height:58vh;min-height:360px}
   .legend{font-size:.7rem;bottom:14px;right:6px}.legend .bar{width:150px}
 }
+
+.atlas-link{margin-left:auto;margin-right:12px;padding:7px 10px;border-radius:6px;background:#006956;color:white;font-size:.82rem;font-weight:650;text-decoration:none;white-space:nowrap}.atlas-link:hover,.atlas-link:focus-visible{background:#034a3e}@media(max-width:600px){.atlas-link{margin-right:4px;padding:5px 6px}}
