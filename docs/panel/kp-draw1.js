@@ -29,14 +29,40 @@
     return (lines) => { detail.textContent = lines.map((line) => line.text).filter(Boolean).join(' · '); };
   }
 
+  function municipalityLabels(svg, features, path, width, height) {
+    const regionalCenters = new Set(['Prishtinë', 'Prizren', 'Pejë', 'Gjakovë',
+      'Gjilan', 'Ferizaj', 'Mitrovicë e Jugut']);
+    const labels = features.map((feature) => ({
+      name: feature.properties.emri,
+      point: path.centroid(feature),
+      area: path.area(feature),
+      regional: regionalCenters.has(feature.properties.emri)
+    })).sort((a, b) => Number(b.regional) - Number(a.regional) || b.area - a.area);
+    const layer = svg.append('g').attr('class', 'kp-map-labels').attr('aria-hidden', 'true');
+    const placed = [];
+    for (const label of labels) {
+      const [x, y] = label.point;
+      const text = layer.append('text').attr('x', x).attr('y', y).text(label.name);
+      const box = text.node().getBBox();
+      const left = box.x - 3, right = box.x + box.width + 3;
+      const top = box.y - 2, bottom = box.y + box.height + 2;
+      const overlaps = placed.some((p) => left < p.right && right > p.left && top < p.bottom && bottom > p.top);
+      if (overlaps || left < 0 || right > width || top < 0 || bottom > height) {
+        text.remove();
+      } else {
+        placed.push({ left, right, top, bottom });
+      }
+    }
+  }
+
   // ---------- choropleth ----------
   dash.draw('map', (el) => {
     if (KP.fail(el, ['indicators', 'geo'])) return;
     const rows = KP.rows('indicators'), rawGeo = KP.rows('geo') || dash.data('geo').data;
     if (!rows || !rawGeo?.features) { KP.dash(el); return; }
     const geo = forD3(rawGeo);
-    const metric = el.dataset.metric || KP.state.metric;
-    const year = Number(el.dataset.year || KP.state.year);
+    const metric = KP.state.metric;
+    const year = KP.state.year;
     const M = KP.METRICS[metric];
     const vals = new Map(rows.filter((d) => d.nivel === 'komunë' && +d.viti === year).map((d) => [d.id, d]));
     const nat = rows.find((d) => d.id === 'XK' && +d.viti === year);
@@ -87,6 +113,7 @@
           showDetail(describe(f));
         }
       });
+    municipalityLabels(svg, geo.features, path, W, H);
     const lg = document.createElement('div'); lg.className = 'kp-ramp';
     const a = document.createElement('span'); a.textContent = KP.fmt(M.f, lo);
     const i = document.createElement('i'); i.style.background = `linear-gradient(90deg,${ramp.join(',')})`;
@@ -139,6 +166,7 @@
       })
       .on('pointerleave', () => tip.hide())
       .on('click', (ev, f) => showDetail(describe(ev, f)));
+    municipalityLabels(svg, geo.features, path, W, H);
     const showDetail = mapDetail(el, 'Zgjidhni një qelizë për të parë klasën DEGURBA.');
     KP.unskel(el);
   });

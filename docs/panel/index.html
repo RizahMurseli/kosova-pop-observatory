@@ -7,77 +7,33 @@
 <meta name="description" content="Panel analitik për popullsinë e Kosovës: tregues demografikë, DEGURBA, skenarët SSP, klasifikime standarde dhe përdorimi sipas sektorëve.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23244a8f'/%3E%3Cpath d='M8 22V15h4v7zm6 0V10h4v12zm6 0V7h4v15z' fill='white'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="tokens.css">
-<link rel="stylesheet" href="kp.css?v=panel3">
+<link rel="stylesheet" href="kp.css?v=gazeta1">
 </head>
 <body>
 <div id="dash-root">
-<div class='kp' lang='sq'>
+<div class='kp kp-newspaper' lang='sq'>
 
-<header class='kp-head' id='krye'>
+<header class='kp-head' id='ballina'>
   <a class='kp-back' href='../'>← Kosova Pop Observatory</a>
-  <p class='kp-eyebrow'>Kosova Pop Observatory · WorldPop Global2 + FuturePop SSP1–5 · 38 komuna · 7 rajone · rrjetë 1 km</p>
-  <h1 class='kp-title'>Popullsia e Kosovës 2015–2100</h1>
-  <p class='kp-lede' id='lede'>Sipas modelit WorldPop, Kosova ka <b class='dash-skeleton' data-draw='val' data-fmt='int' data-source='indicators' data-field='popullsia' data-where='id=XK&amp;viti=2025'>—</b> banorë në 2025, <b class='dash-skeleton' data-draw='val' data-fmt='pct' data-source='indicators' data-field='ndryshimi_nga_2015_pct' data-where='id=XK&amp;viti=2025'>—</b> krahasuar me 2015. Censusi 2024 numëroi <b class='dash-skeleton' data-draw='val' data-fmt='int' data-source='quality' data-field='vlera_b' data-row='0'>—</b>, ndërsa diferenca e modelit WorldPop për vitin 2024 është <b class='dash-skeleton' data-draw='val' data-fmt='pct' data-source='quality' data-field='diferenca_pct' data-row='0'>—</b> kundrejt censusit. Deri në 2100, pesë skenarët SSP japin nga <b class='dash-skeleton' data-draw='val' data-fmt='int' data-source='nat_range' data-field='min_2100' data-row='0'>—</b> deri në <b class='dash-skeleton' data-draw='val' data-fmt='int' data-source='nat_range' data-field='max_2100' data-row='0'>—</b> banorë.</p>
+  <p class='kp-eyebrow'>WorldPop · FuturePop · ASK</p>
+  <h1 class='kp-title'>Popullsia e Kosovës</h1>
+  <p class='kp-lede'>Ku jetojmë, si po ndryshon popullsia dhe çfarë tregojnë skenarët deri më 2100.</p>
 </header>
 
-<nav class='kp-tabs' id='skedat' role='tablist' aria-label='Seksionet e panelit'>
-  <button class='kp-tab' role='tab' data-tab='ballina' aria-selected='true'>Ballina</button>
-  <button class='kp-tab' role='tab' data-tab='permbledhje' aria-selected='false'>Përmbledhje</button>
-  <button class='kp-tab' role='tab' data-tab='territori' aria-selected='false'>Harta &amp; territori</button>
-  <button class='kp-tab' role='tab' data-tab='krahaso' aria-selected='false'>Krahaso</button>
-  <button class='kp-tab' role='tab' data-tab='mosha' aria-selected='false'>Mosha &amp; gjinia</button>
-  <button class='kp-tab' role='tab' data-tab='skenaret' aria-selected='false'>Skenarët 2100</button>
-  <button class='kp-tab' role='tab' data-tab='klasifikimet' aria-selected='false'>Klasifikimet standarde</button>
-  <button class='kp-tab' role='tab' data-tab='sektoret' aria-selected='false'>Përdorimi sipas sektorëve</button>
-  <button class='kp-tab' role='tab' data-tab='cilesia' aria-selected='false'>Cilësia &amp; metodologjia</button>
+<nav class='kp-contents' aria-label='Rubrikat e gazetës'>
+  <a href='#permbledhje'>Në një vështrim</a>
+  <a href='#territori'>Hartat</a>
+  <a href='#krahaso'>Krahaso</a>
+  <a href='#mosha'>Mosha &amp; gjinia</a>
+  <a href='#skenaret'>Skenarët 2100</a>
+  <a href='#klasifikimet'>Klasifikimet</a>
+  <a href='#sektoret'>Sektorët</a>
+  <a href='#cilesia'>Burimet</a>
 </nav>
 
-<section class='kp-sec kp-editorial' id='ballina' role='tabpanel'>
-  <div class='kp-ed-mast'>
-    <p>Observatori i Popullsisë së Kosovës</p>
-    <span>WorldPop · FuturePop · ASK</span>
-  </div>
-  <div class='kp-ed-intro'>
-    <div>
-      <h2>Ku jetojmë sot,<br>si ndryshojmë deri më 2100?</h2>
-      <p>Një vështrim mbi shpërndarjen e popullsisë, plakjen dhe pesë projeksionet për Kosovën.</p>
-    </div>
-    <div class='kp-ed-lead'>
-      <strong data-draw='val' data-fmt='int' data-source='indicators' data-field='popullsia' data-where='id=XK&amp;viti=2025'>—</strong>
-      <span>banorë, vlerësimi WorldPop për 2025</span>
-    </div>
-  </div>
-  <div class='kp-ed-grid'>
-    <article>
-      <h3>Si shpërndahet popullsia?</h3>
-      <p>Dendësia sipas komunës në 2025. Zgjidh një komunë për të parë shifrën.</p>
-      <div class='kp-map' data-draw='map' data-metric='dendesia' data-year='2025' data-source='indicators geo' role='group' aria-label='Dendësia sipas komunës në 2025'></div>
-      <a href='#territori'>Hap treguesit e hartës →</a>
-    </article>
-    <article>
-      <h3>Pesë trajektore deri më 2100</h3>
-      <p>Global2 mbulon vitet 2015–2030. FuturePop paraqet pesë skenarë nga 2030.</p>
-      <div class='kp-chart' data-draw='scenline' data-unit='XK' data-source='scenarios' role='img' aria-label='Pesë skenarët e popullsisë deri më 2100'></div>
-      <p class='kp-ed-range'><b data-draw='val' data-fmt='short' data-source='nat_range' data-field='min_2100' data-row='0'>—</b> – <b data-draw='val' data-fmt='short' data-source='nat_range' data-field='max_2100' data-row='0'>—</b><br>banorë në vitin 2100 sipas skenarëve</p>
-      <a href='#skenaret'>Krahaso skenarët →</a>
-    </article>
-  </div>
-  <div class='kp-ed-facts'>
-    <article>
-      <h3>Popullsia po plaket</h3>
-      <p>Pjesa e banorëve 65+ rritet nga <b data-draw='val' data-fmt='f1' data-source='indicators' data-field='p65_pct' data-where='id=XK&amp;viti=2015'>—</b>% në 2015 në <b data-draw='val' data-fmt='f1' data-source='indicators' data-field='p65_pct' data-where='id=XK&amp;viti=2025'>—</b>% në 2025, sipas vlerësimeve WorldPop.</p>
-      <a href='#mosha'>Shih piramidën e moshës →</a>
-    </article>
-    <article>
-      <h3>Sa numëroi censusi?</h3>
-      <p>ASK regjistroi <b data-draw='val' data-fmt='int' data-source='quality' data-field='vlera_b' data-row='0'>—</b> banorë në 2024. Vlerësimi WorldPop për të njëjtin vit doli <b data-draw='val' data-fmt='pct' data-source='quality' data-field='diferenca_pct' data-row='0'>—</b> kundrejt censusit.</p>
-      <a href='#cilesia'>Shih krahasimin dhe burimet →</a>
-    </article>
-  </div>
-</section>
-
-<!-- ============ 1. PËRMBLEDHJE ============ -->
-<section class='kp-sec' id='permbledhje' role='tabpanel' hidden>
+<main class='kp-articles'>
+<section class='kp-sec' id='permbledhje' aria-labelledby='titulli-permbledhje'>
+  <h2 class='kp-section-title' id='titulli-permbledhje'>Në një vështrim</h2>
   <div class='kp-kpis'>
     <div class='kp-card kp-kpi' id='kpi-pop' data-embeddable>
       <p class='kp-kpi-l'>Popullsia · 2025</p>
@@ -99,62 +55,16 @@
       <p class='kp-kpi-v'><span class='dash-skeleton' data-draw='val' data-fmt='f1' data-source='indicators' data-field='p65_pct' data-where='id=XK&amp;viti=2025'>—</span>%</p>
       <p class='kp-kpi-d'>2015: <span class='dash-skeleton' data-draw='val' data-fmt='f1' data-source='indicators' data-field='p65_pct' data-where='id=XK&amp;viti=2015'>—</span>% · 2030: <span class='dash-skeleton' data-draw='val' data-fmt='f1' data-source='indicators' data-field='p65_pct' data-where='id=XK&amp;viti=2030'>—</span>%</p>
     </div>
-    <div class='kp-card kp-kpi' id='kpi-dep' data-embeddable>
-      <p class='kp-kpi-l'>Raporti i varësisë · 2025</p>
-      <p class='kp-kpi-v dash-skeleton' data-draw='val' data-fmt='f1' data-source='indicators' data-field='varesia_totale' data-where='id=XK&amp;viti=2025'>—</p>
-      <p class='kp-kpi-d'>të varur (0–14 dhe 65+) për 100 në moshë pune</p>
-    </div>
-    <div class='kp-card kp-kpi' id='kpi-urban' data-embeddable>
-      <p class='kp-kpi-l'>Në qendra urbane (DEGURBA) · 2025</p>
-      <p class='kp-kpi-v'><span class='dash-skeleton' data-draw='val' data-fmt='f1' data-source='degurba' data-field='pjesa_pct' data-where='skenari=Global2&amp;viti=2025&amp;kodi=30'>—</span>%</p>
-      <p class='kp-kpi-d'>SSP2 2100: <span class='dash-skeleton' data-draw='val' data-fmt='f1' data-source='degurba' data-field='pjesa_pct' data-where='skenari=SSP2&amp;viti=2100&amp;kodi=30'>—</span>%</p>
-    </div>
-    <div class='kp-card kp-kpi' id='kpi-conc' data-embeddable>
-      <p class='kp-kpi-l'>Gjysma e popullsisë jeton në</p>
-      <p class='kp-kpi-v'><span class='dash-skeleton' data-draw='val' data-fmt='f1' data-source='concentration' data-field='territori_per_50pct_pct' data-where='skenari=Global2&amp;viti=2025'>—</span>%</p>
-      <p class='kp-kpi-d'>të territorit (qeliza 1 km, 2025)</p>
-    </div>
-    <div class='kp-card kp-kpi' id='kpi-2100' data-embeddable>
-      <p class='kp-kpi-l'>SSP2 «rruga e mesme» · 2100</p>
-      <p class='kp-kpi-v dash-skeleton' data-draw='val' data-fmt='short' data-source='scenarios' data-field='popullsia' data-where='id=XK&amp;skenari=SSP2&amp;viti=2100'>—</p>
-      <p class='kp-kpi-d'>skenari referues i planifikimit</p>
-    </div>
-  </div>
-
-  <div class='kp-card' id='trendi-kombetar' data-embeddable>
-    <h2 class='kp-h2'>Trajektorja kombëtare: vlerësimi 2015–2030 dhe pesë skenarët deri 2100</h2>
-    <p class='kp-note'>Vija e plotë = WorldPop Global2 (vlerësim vjetor). Vijat e tjera = FuturePop SSP1–5 (çdo 5 vjet). Kërcimi në 2030 është mospërputhje mes dy produkteve, jo ndryshim real (shih «Cilësia»).</p>
-    <div class='kp-chart' data-draw='scenline' data-unit='XK' data-source='scenarios' role='img' aria-label='Popullsia e Kosovës sipas vlerësimit dhe skenarëve SSP'></div>
-  </div>
-
-  <div class='kp-grid2'>
-    <div class='kp-card' id='per-te-gjitha' data-embeddable>
-      <h2 class='kp-h2'>Çka mund të bëhet me këto të dhëna</h2>
-      <ul class='kp-list'>
-        <li><b>Vlerësim i shpërndarjes:</b> sa njerëz jetojnë në çdo komunë, rajon dhe qelizë 1 km / 100 m, çdo vit 2015–2030.</li>
-        <li><b>Struktura demografike:</b> 20 grupmosha × gjinia për çdo njësi: piramida, varësia, plakja, kohorta shkollore, gra në moshë riprodhuese.</li>
-        <li><b>Urbanizimi:</b> klasifikimi DEGURBA i çdo qelize dhe komune, përqendrimi hapësinor, sipërfaqja e banuar për banor (SDG 11.3.1).</li>
-        <li><b>E ardhmja:</b> pesë rrugë socio-ekonomike (SSP) deri 2100 për planifikim afatgjatë dhe teste stresi.</li>
-        <li><b>Krahasim:</b> komunë me komunë, rajon me rajon, vlerësim me census, skenar me skenar.</li>
-      </ul>
-    </div>
-    <div class='kp-card' id='kujdes' data-embeddable>
-      <h2 class='kp-h2'>Para se t'i përdorni</h2>
-      <ul class='kp-list'>
-        <li>Këto janë <b>vlerësime të modeluara</b>, jo numërime. Për shifra zyrtare përdorni Censusin 2024 të ASK.</li>
-        <li>Në nivel komune devijimet nga censusi shkojnë deri në dhjetëra përqind, sidomos në komunat e vogla dhe në veri.</li>
-        <li>Seria 2015–2030 dhe skenarët 2030–2100 <b>nuk lidhen pa kërcim</b>: krahasoni trendet brenda të njëjtit produkt.</li>
-        <li>Detajet janë te skeda «Cilësia &amp; metodologjia».</li>
-      </ul>
-    </div>
   </div>
 </section>
 
 <!-- ============ 2. TERRITORI ============ -->
-<section class='kp-sec' id='territori' role='tabpanel' hidden>
+<section class='kp-sec' id='territori' aria-labelledby='titulli-territori'>
+  <h2 class='kp-section-title' id='titulli-territori'>Territori dhe urbanizimi</h2>
+  <div class='kp-map-spread'>
   <div class='kp-card' id='harta-komunave' data-embeddable>
     <div class='kp-cardhead'>
-      <h2 class='kp-h2'>Harta e komunave</h2>
+      <h3 class='kp-h2'>Harta e komunave</h3>
       <div class='kp-ctls'>
         <label class='kp-lbl'>Treguesi
           <select class='dash-select kp-ctl' data-key='metric' data-redraw='map' aria-label='Treguesi i hartës'>
@@ -184,7 +94,7 @@
 
   <div class='kp-card' id='harta-degurba' data-embeddable>
     <div class='kp-cardhead'>
-      <h2 class='kp-h2'>Shkalla e urbanizimit (DEGURBA) në rrjetën 1 km</h2>
+      <h3 class='kp-h2'>Shkalla e urbanizimit (DEGURBA) në rrjetën 1 km</h3>
       <label class='kp-lbl'>Viti / skenari
         <select class='dash-select kp-ctl' data-key='gridKey' data-redraw='grid gridshare' aria-label='Viti dhe skenari i rrjetës'>
           <option value='Global2 2015'>2015 · Global2</option>
@@ -202,10 +112,12 @@
       <div class='kp-legend-tbl' data-draw='gridshare' data-source='degurba'></div>
     </div>
   </div>
+  </div>
 </section>
 
 <!-- ============ 3. KRAHASO ============ -->
-<section class='kp-sec' id='krahaso' role='tabpanel' hidden>
+<section class='kp-sec' id='krahaso' aria-labelledby='titulli-krahaso'>
+  <h2 class='kp-section-title' id='titulli-krahaso'>Krahaso komunat dhe rajonet</h2>
   <div class='kp-card' id='krahasimi-zgjedhje'>
     <div class='kp-ctls kp-ctls-wide'>
       <label class='kp-lbl'><span class='kp-dot kp-c0'></span>Njësia A <select class='dash-select' data-draw='unitsel' data-key='cmpA' data-redraw='cmpline cmptable rank' aria-label='Njësia A'></select></label>
@@ -233,22 +145,23 @@
     </div>
   </div>
   <div class='kp-card' id='krahasimi-trendi' data-embeddable>
-    <h2 class='kp-h2'>Trendi 2015–2030 për tre njësitë</h2>
+    <h3 class='kp-h2'>Trendi 2015–2030 për tre njësitë</h3>
     <div class='kp-chart' data-draw='cmpline' data-source='indicators' role='img' aria-label='Krahasim i trendit të treguesit për tri njësi'></div>
   </div>
   <div class='kp-card' id='krahasimi-tabela' data-embeddable>
-    <h2 class='kp-h2'>Profili krahasues</h2>
+    <h3 class='kp-h2'>Profili krahasues</h3>
     <div class='kp-tblwrap' data-draw='cmptable' data-source='indicators'></div>
   </div>
   <div class='kp-card' id='renditja' data-embeddable>
-    <h2 class='kp-h2'>Renditja e 38 komunave</h2>
+    <h3 class='kp-h2'>Renditja e 38 komunave</h3>
     <p class='kp-note'>Komunat e zgjedhura dalin me ngjyrë. Vija e ndërprerë = vlera kombëtare.</p>
     <div class='kp-chart' data-draw='rank' data-source='indicators' role='img' aria-label='Renditja e komunave sipas treguesit'></div>
   </div>
 </section>
 
 <!-- ============ 4. MOSHA ============ -->
-<section class='kp-sec' id='mosha' role='tabpanel' hidden>
+<section class='kp-sec' id='mosha' aria-labelledby='titulli-mosha'>
+  <h2 class='kp-section-title' id='titulli-mosha'>Mosha dhe gjinia</h2>
   <div class='kp-card' id='mosha-zgjedhje'>
     <div class='kp-ctls kp-ctls-wide'>
       <label class='kp-lbl'>Njësia <select class='dash-select' data-draw='unitsel' data-key='ageUnit' data-redraw='pyr agelines agecards' aria-label='Njësia'></select></label>
@@ -266,36 +179,38 @@
   </div>
   <div class='kp-grid2'>
     <div class='kp-card' id='piramida' data-embeddable>
-      <h2 class='kp-h2'>Piramida e moshës (% e totalit)</h2>
+      <h3 class='kp-h2'>Piramida e moshës (% e totalit)</h3>
       <p class='kp-note'>Shiritat = viti kryesor; konturi = viti i krahasimit. Majtas meshkujt, djathtas femrat.</p>
       <div class='kp-chart kp-tall' data-draw='pyr' data-source='pyramids' role='img' aria-label='Piramida e moshës sipas gjinisë për dy vite'></div>
     </div>
     <div class='kp-card' id='mosha-grupet' data-embeddable>
-      <h2 class='kp-h2'>Grupet funksionale të moshës (viti kryesor)</h2>
+      <h3 class='kp-h2'>Grupet funksionale të moshës (viti kryesor)</h3>
       <p class='kp-note'>Ndryshimi krahasohet me vitin e krahasimit.</p>
       <div class='kp-agecards' data-draw='agecards' data-source='indicators'></div>
     </div>
   </div>
   <div class='kp-card' id='plakja' data-embeddable>
-    <h2 class='kp-h2'>Varësia dhe plakja 2015–2030</h2>
+    <h3 class='kp-h2'>Varësia dhe plakja 2015–2030</h3>
     <p class='kp-note'>Varësia rinore = 0–14 për 100 në moshë 15–64; varësia e pleqërisë = 65+ për 100 në moshë 15–64; indeksi i plakjes = 65+ për 100 fëmijë 0–14 (mbi 100 do të thotë më shumë të moshuar se fëmijë).</p>
     <div class='kp-chart' data-draw='agelines' data-source='indicators' role='img' aria-label='Varësia rinore, varësia e pleqërisë dhe indeksi i plakjes ndër vite'></div>
   </div>
 </section>
 
 <!-- ============ 5. SKENARËT ============ -->
-<section class='kp-sec' id='skenaret' role='tabpanel' hidden>
+<section class='kp-sec' id='skenaret' aria-labelledby='titulli-skenaret'>
+  <h2 class='kp-section-title' id='titulli-skenaret'>E ardhmja deri më 2100</h2>
   <div class='kp-card' id='skenaret-njesia' data-embeddable>
     <div class='kp-cardhead'>
-      <h2 class='kp-h2'>Popullsia sipas skenarëve deri 2100</h2>
+      <h3 class='kp-h2'>Popullsia sipas skenarëve deri 2100</h3>
       <label class='kp-lbl'>Njësia <select class='dash-select' data-draw='unitsel' data-key='scenUnit' data-redraw='scenline scentable' aria-label='Njësia'></select></label>
     </div>
+    <p class='kp-note'>Global2 mbulon 2015–2030. FuturePop paraqet pesë skenarë nga 2030. Diferenca në pikën e lidhjes vjen nga modelet e ndryshme.</p>
     <div class='kp-chart' data-draw='scenline' data-unit='state' data-source='scenarios' role='img' aria-label='Popullsia e njësisë së zgjedhur sipas skenarëve'></div>
     <div class='kp-tblwrap' data-draw='scentable' data-source='scenarios'></div>
   </div>
 
   <div class='kp-card' id='ssp-shpjegim'>
-    <h2 class='kp-h2'>Çka janë skenarët SSP?</h2>
+    <h3 class='kp-h2'>Çka janë skenarët SSP?</h3>
     <p class='kp-note'>Shared Socioeconomic Pathways (O'Neill et al., 2017) janë pesë rrugë të standardizuara ndërkombëtarisht (të përdorura nga IPCC) për zhvillimin e lindshmërisë, vdekshmërisë, migrimit, arsimit dhe urbanizimit. Nuk janë parashikime: janë «çka-nëse» koherente për të testuar politikat.</p>
     <div class='kp-ssp'>
       <div class='kp-sspc'><p class='kp-ssp-k kp-c1'>SSP1</p><p class='kp-ssp-t'>Qëndrueshmëria</p><p>Arsim i lartë, lindshmëri e ulët, jetëgjatësi e lartë, urbanizim i shpejtë dhe i planifikuar. Sfida të vogla për zbutje dhe përshtatje.</p></div>
@@ -308,12 +223,12 @@
 
   <div class='kp-grid2'>
     <div class='kp-card' id='ssp-urbanizimi' data-embeddable>
-      <h2 class='kp-h2'>Pjesa e popullsisë në qendra urbane (%)</h2>
+      <h3 class='kp-h2'>Pjesa e popullsisë në qendra urbane (%)</h3>
       <p class='kp-note'>Klasifikimi DEGURBA i llogaritur për çdo vit dhe skenar në rrjetën 1 km.</p>
       <div class='kp-chart' data-draw='scenmetric' data-src='degurba' data-field='pjesa_pct' data-filter='kodi=30' data-source='degurba' role='img' aria-label='Pjesa në qendra urbane sipas skenarit'></div>
     </div>
     <div class='kp-card' id='ssp-perqendrimi' data-embeddable>
-      <h2 class='kp-h2'>Territori ku jeton gjysma e popullsisë (%)</h2>
+      <h3 class='kp-h2'>Territori ku jeton gjysma e popullsisë (%)</h3>
       <p class='kp-note'>Sa më i vogël, aq më e përqendruar popullsia. FuturePop e përqendron fort popullsinë në qytete.</p>
       <div class='kp-chart' data-draw='scenmetric' data-src='concentration' data-field='territori_per_50pct_pct' data-filter='' data-source='concentration' role='img' aria-label='Përqindja e territorit që mban 50% të popullsisë sipas skenarit'></div>
     </div>
@@ -321,10 +236,11 @@
 </section>
 
 <!-- ============ 6. KLASIFIKIMET ============ -->
-<section class='kp-sec' id='klasifikimet' role='tabpanel' hidden>
+<section class='kp-sec' id='klasifikimet' aria-labelledby='titulli-klasifikimet'>
+  <h2 class='kp-section-title' id='titulli-klasifikimet'>Klasifikimet standarde</h2>
   <div class='kp-card' id='klasifikimi-shperndarja' data-embeddable>
     <div class='kp-cardhead'>
-      <h2 class='kp-h2'>Si ndahen 38 komunat sipas çdo standardi</h2>
+      <h3 class='kp-h2'>Si ndahen 38 komunat sipas çdo standardi</h3>
       <label class='kp-lbl'>Klasifikimi
         <select class='dash-select kp-ctl' data-key='classKey' data-redraw='classdist' aria-label='Klasifikimi'>
           <option value='degurba_2025' selected>DEGURBA niveli 1 (Eurostat/OKB)</option>
@@ -343,7 +259,7 @@
 
   <div class='kp-card' id='tabela-klasifikimeve' data-embeddable>
     <div class='kp-cardhead'>
-      <h2 class='kp-h2'>Tabela e plotë e klasifikimeve (2025)</h2>
+      <h3 class='kp-h2'>Tabela e plotë e klasifikimeve (2025)</h3>
       <label class='kp-lbl'>Kërko <input type='search' class='kp-input kp-ctl' data-key='q' data-redraw='classtable' placeholder='komuna ose klasa…' aria-label='Kërko në tabelë'></label>
     </div>
     <p class='kp-note'>Klikoni titullin e kolonës për ta renditur.</p>
@@ -351,7 +267,7 @@
   </div>
 
   <div class='kp-card' id='standardet'>
-    <h2 class='kp-h2'>Standardet e zbatuara</h2>
+    <h3 class='kp-h2'>Standardet e zbatuara</h3>
     <details class='kp-det'><summary>DEGURBA – shkalla e urbanizimit (Eurostat, OKB, FAO, ILO, OECD, Banka Botërore 2020)</summary>
       <p>Metoda zyrtare e miratuar nga Komisioni Statistikor i OKB-së (2020). <b>Niveli 2 i qelizave:</b> qendër urbane (30), grumbull urban i dendur (23), grumbull urban gjysmë i dendur (22), periurban/suburban (21), fshat (13), rurale me dendësi të ulët (12), rurale me dendësi shumë të ulët (11). <b>Niveli 1 i komunave:</b> qytet nëse ≥ 50% e banorëve jetojnë në qendër urbane; zonë rurale nëse ≥ 50% jetojnë në qeliza rurale; përndryshe qytet i vogël / periferi. Kodet dhe ngjyrat ndjekin GHS-SMOD të Komisionit Evropian. <i>Përafrim:</i> rrjeta e WorldPop është 30″ (≈ 0,63 km²), jo 1 km² me sipërfaqe të barabartë; pragjet e dendësisë llogariten me sipërfaqen reale të çdo qelize.</p></details>
     <details class='kp-det'><summary>Madhësia dhe dendësia e komunës</summary>
@@ -372,89 +288,90 @@
 </section>
 
 <!-- ============ 7. SEKTORËT ============ -->
-<section class='kp-sec' id='sektoret' role='tabpanel' hidden>
+<section class='kp-sec' id='sektoret' aria-labelledby='titulli-sektoret'>
+  <h2 class='kp-section-title' id='titulli-sektoret'>Përdorimi sipas sektorëve</h2>
   <div class='kp-card' id='sektoret-zgjedhje'>
     <div class='kp-cardhead'>
-      <h2 class='kp-h2'>Për çka shërbejnë këto të dhëna, fushë për fushë</h2>
+      <h3 class='kp-h2'>Për çka shërbejnë këto të dhëna, fushë për fushë</h3>
       <label class='kp-lbl'>Shifrat për <select class='dash-select' data-draw='unitsel' data-key='secUnit' data-redraw='sec' aria-label='Njësia'></select></label>
     </div>
     <p class='kp-note'>Çdo kartelë tregon pyetjet që i përgjigjen të dhënat, treguesit dhe standardin përkatës, dhe shifrat e njësisë së zgjedhur për 2025 me ndryshimin deri 2030.</p>
   </div>
   <div class='kp-sectors'>
     <article class='kp-card kp-secc' id='sek-arsimi'>
-      <h3 class='kp-h3'>Arsimi</h3>
+      <h4 class='kp-h3'>Arsimi</h4>
       <p class='kp-q'>Sa nxënës do të ketë çdo komunë? Ku duhen shkolla, ku duhen bashkuar klasat? Sa kopshte?</p>
       <div class='kp-secv' data-draw='sec' data-fields='n0_4 n5_14 n15_19' data-source='changes'></div>
       <p class='kp-std'>Standardi: ISCED 0–3 · DEGURBA për rrjetin shkollor rural · rrjeta 100 m për distancat deri te shkolla</p>
     </article>
     <article class='kp-card kp-secc' id='sek-shendetesia'>
-      <h3 class='kp-h3'>Shëndetësia &amp; kujdesi afatgjatë</h3>
+      <h4 class='kp-h3'>Shëndetësia &amp; kujdesi afatgjatë</h4>
       <p class='kp-q'>Sa mjekë familjarë, shtretër geriatrikë, shërbime maternitetit? Ku rritet më shpejt kërkesa e të moshuarve?</p>
       <div class='kp-secv' data-draw='sec' data-fields='n65 n80 gra_15_49' data-source='changes'></div>
       <p class='kp-std'>Standardi: grupmoshat e OBSH · faza e plakjes OKB · mbulimi brenda 1 km nga rrjeta 1 km</p>
     </article>
     <article class='kp-card kp-secc' id='sek-sociale'>
-      <h3 class='kp-h3'>Mbrojtja sociale &amp; pensionet</h3>
+      <h4 class='kp-h3'>Mbrojtja sociale &amp; pensionet</h4>
       <p class='kp-q'>Sa pensionistë për çdo person në moshë pune? Si ndryshon presioni mbi skemat sociale?</p>
       <div class='kp-secv' data-draw='sec' data-fields='n65 n15_64' data-source='changes'></div>
       <p class='kp-std'>Standardi: raporti i varësisë së pleqërisë (Eurostat demo_pjanind) · skenarët SSP për testim afatgjatë</p>
     </article>
     <article class='kp-card kp-secc' id='sek-puna'>
-      <h3 class='kp-h3'>Tregu i punës &amp; ekonomia</h3>
+      <h4 class='kp-h3'>Tregu i punës &amp; ekonomia</h4>
       <p class='kp-q'>Sa i madh është fondi i punës? Sa të rinj hyjnë çdo vit në tregun e punës? Ku ka rënie të fuqisë punëtore?</p>
       <div class='kp-secv' data-draw='sec' data-fields='n15_64 n15_24' data-source='changes'></div>
       <p class='kp-std'>Standardi: ILO/Eurostat 15–64 · të rinjtë 15–24 (OKB) · baza për normat NEET dhe punësimit</p>
     </article>
     <article class='kp-card kp-secc' id='sek-planifikimi'>
-      <h3 class='kp-h3'>Planifikimi hapësinor &amp; strehimi</h3>
+      <h4 class='kp-h3'>Planifikimi hapësinor &amp; strehimi</h4>
       <p class='kp-q'>Ku zgjerohet vendbanimi pa rritje popullsie? Sa tokë konsumohet për banor? Ku duhet densifikim?</p>
       <div class='kp-secv' data-draw='sec' data-fields='popullsia' data-source='changes'></div>
       <p class='kp-std'>Standardi: SDG 11.3.1 (UN-Habitat) · DEGURBA · dendësia · m² të banuara për banor (te «Klasifikimet»)</p>
     </article>
     <article class='kp-card kp-secc' id='sek-infra'>
-      <h3 class='kp-h3'>Infrastruktura: ujë, energji, transport</h3>
+      <h4 class='kp-h3'>Infrastruktura: ujë, energji, transport</h4>
       <p class='kp-q'>Si dimensionohen rrjetet për 2050? Sa banorë mbulon një linjë autobusi apo një stacion pompimi?</p>
       <div class='kp-secv' data-draw='sec' data-fields='popullsia n15_64' data-source='changes'></div>
       <p class='kp-std'>Standardi: rrjeta 1 km dhe 100 m · skenarët SSP2 (bazë) dhe SSP3/SSP1 (kufijtë) për dimensionim</p>
     </article>
     <article class='kp-card kp-secc' id='sek-emergjenca'>
-      <h3 class='kp-h3'>Mbrojtja civile &amp; emergjencat</h3>
+      <h4 class='kp-h3'>Mbrojtja civile &amp; emergjencat</h4>
       <p class='kp-q'>Sa njerëz jetojnë në zona përmbytjeje, rrëshqitjeje apo afër burimeve të rrezikut? Sa janë më të cenueshëm?</p>
       <div class='kp-secv' data-draw='sec' data-fields='n80 n0_4' data-source='changes'></div>
       <p class='kp-std'>Standardi: Korniza e Sendait (ekspozimi i popullsisë) · mbivendosje e rrjetës 100 m me hartat e rrezikut</p>
     </article>
     <article class='kp-card kp-secc' id='sek-mjedisi'>
-      <h3 class='kp-h3'>Mjedisi &amp; klima</h3>
+      <h4 class='kp-h3'>Mjedisi &amp; klima</h4>
       <p class='kp-q'>Si ndryshojnë emetimet, mbetjet dhe kërkesa për ujë sipas skenarëve? Sa njerëz ekspozohen ndaj nxehtësisë urbane?</p>
       <div class='kp-secv' data-draw='sec' data-fields='popullsia' data-source='changes'></div>
       <p class='kp-std'>Standardi: SSP të IPCC AR6 · përqendrimi urban (DEGURBA) · SDG 11.6</p>
     </article>
     <article class='kp-card kp-secc' id='sek-financat'>
-      <h3 class='kp-h3'>Financat publike komunale</h3>
+      <h4 class='kp-h3'>Financat publike komunale</h4>
       <p class='kp-q'>Si ndikon ndryshimi i popullsisë në grantet që bazohen në numrin e banorëve dhe nxënësve? Cilat komuna humbin bazën fiskale?</p>
       <div class='kp-secv' data-draw='sec' data-fields='popullsia n5_14' data-source='changes'></div>
       <p class='kp-std'>Standardi: klasat e madhësisë LAU · <i>për formula zyrtare përdoret Censusi i ASK, jo ky model</i></p>
     </article>
     <article class='kp-card kp-secc' id='sek-biznesi'>
-      <h3 class='kp-h3'>Biznesi, tregu &amp; investimet</h3>
+      <h4 class='kp-h3'>Biznesi, tregu &amp; investimet</h4>
       <p class='kp-q'>Sa i madh është tregu lokal? Ku rritet konsumi? Ku hapet një dyqan, bankë apo klinikë private?</p>
       <div class='kp-secv' data-draw='sec' data-fields='popullsia n15_24 n65' data-source='changes'></div>
       <p class='kp-std'>Standardi: klasat e rritjes · DEGURBA (qendra urbane) · zona kapjeje nga rrjeta 1 km</p>
     </article>
     <article class='kp-card kp-secc' id='sek-rurale'>
-      <h3 class='kp-h3'>Bujqësia &amp; zhvillimi rural</h3>
+      <h4 class='kp-h3'>Bujqësia &amp; zhvillimi rural</h4>
       <p class='kp-q'>Cilat fshatra zbrazen? Ku mbetet fuqi punëtore për bujqësi? Ku duhet shërbimi i lëvizshëm?</p>
       <div class='kp-secv' data-draw='sec' data-fields='n15_64 n65' data-source='changes'></div>
       <p class='kp-std'>Standardi: DEGURBA (zona rurale, fshatra) · tipologjia urban-rural e Eurostat</p>
     </article>
     <article class='kp-card kp-secc' id='sek-digjitale'>
-      <h3 class='kp-h3'>Telekomunikacioni &amp; shërbimet digjitale</h3>
+      <h4 class='kp-h3'>Telekomunikacioni &amp; shërbimet digjitale</h4>
       <p class='kp-q'>Sa banorë mbulon një antenë? Cilat qeliza të banuara mbeten pa mbulim? Ku ka kërkesë për fibër?</p>
       <div class='kp-secv' data-draw='sec' data-fields='popullsia' data-source='changes'></div>
       <p class='kp-std'>Standardi: mbulimi i popullsisë sipas ITU · qelizat 1 km / 100 m të banuara</p>
     </article>
     <article class='kp-card kp-secc' id='sek-statistika'>
-      <h3 class='kp-h3'>Statistika, kërkimi &amp; donatorët</h3>
+      <h4 class='kp-h3'>Statistika, kërkimi &amp; donatorët</h4>
       <p class='kp-q'>Si i plotëson modeli vitet mes censuseve? Ku është i pasigurt? Si raportohen treguesit SDG?</p>
       <div class='kp-secv' data-draw='sec' data-fields='popullsia gra_15_49' data-source='changes'></div>
       <p class='kp-std'>Standardi: SDG 1.1, 11.3.1 · validim me Censusin 2024 · licenca CC BY 4.0 (WorldPop)</p>
@@ -463,25 +380,26 @@
 </section>
 
 <!-- ============ 8. CILËSIA ============ -->
-<section class='kp-sec' id='cilesia' role='tabpanel' hidden>
+<section class='kp-sec' id='cilesia' aria-labelledby='titulli-cilesia'>
+  <h2 class='kp-section-title' id='titulli-cilesia'>Cilësia, metodologjia dhe burimet</h2>
   <div class='kp-card' id='kontrollet' data-embeddable>
-    <h2 class='kp-h2'>Kontrollet e cilësisë</h2>
+    <h3 class='kp-h2'>Kontrollet e cilësisë</h3>
     <div class='kp-tblwrap' data-draw='qtable' data-source='quality'></div>
   </div>
   <div class='kp-grid2'>
     <div class='kp-card' id='validimi-census' data-embeddable>
-      <h2 class='kp-h2'>WorldPop 2024 kundrejt Censusit 2024, sipas komunës (%)</h2>
+      <h3 class='kp-h2'>WorldPop 2024 kundrejt Censusit 2024, sipas komunës (%)</h3>
       <p class='kp-note'>Pozitive = modeli mbivlerëson. Shifrat e censusit për Leposaviq, Zubin Potok, Zveçan dhe Mitrovicë të Veriut janë vlerësime të ASK.</p>
       <div class='kp-chart' data-draw='divbar' data-field='diferenca_me_censusin_pct' data-source='classes' role='img' aria-label='Diferenca në përqindje mes WorldPop dhe censusit për çdo komunë'></div>
     </div>
     <div class='kp-card' id='kercimi-2030' data-embeddable>
-      <h2 class='kp-h2'>Kërcimi Global2 → SSP2 në vitin 2030, sipas komunës (%)</h2>
+      <h3 class='kp-h2'>Kërcimi Global2 → SSP2 në vitin 2030, sipas komunës (%)</h3>
       <p class='kp-note'>I njëjti vit në dy produkte. Pozitive = SSP2 e nis më lart se vlerësimi Global2.</p>
       <div class='kp-chart' data-draw='divbar' data-field='kercimi_G2_SSP2_2030_pct' data-source='classes' role='img' aria-label='Diferenca në përqindje mes SSP2 2030 dhe Global2 2030 për çdo komunë'></div>
     </div>
   </div>
   <div class='kp-card' id='metodologjia'>
-    <h2 class='kp-h2'>Metodologjia dhe burimet</h2>
+    <h3 class='kp-h2'>Metodologjia dhe burimet</h3>
     <ul class='kp-list'>
       <li><b>Global2 (R2025A, 100 m dhe 1 km, 2015–2030):</b> WorldPop, shpërndarje e kufizuar në vendbanime; mosha/gjinia në 20 grupmosha. Bondarenko et al. (2025), doi:10.5258/SOTON/WP00839.</li>
       <li><b>FuturePop SSP1–5 (R2026A, 1 km, 2030–2100):</b> projeksione hapësinore të harmonizuara me SSP 3.2. Bondarenko et al. (2025), doi:10.5258/SOTON/WP00849.</li>
@@ -492,13 +410,15 @@
     </ul>
   </div>
 </section>
+</main>
+<footer class='kp-footer'><a href='#ballina'>↑ Kthehu në krye</a></footer>
 
 </div>
 </div>
 <script src="../vendor/d3.v7.min.js"></script>
 <script src="dash-shim.js"></script>
-<script src="kp-core.js?v=panel3"></script>
-<script src="kp-draw1.js?v=panel3"></script>
+<script src="kp-core.js?v=gazeta1"></script>
+<script src="kp-draw1.js?v=gazeta1"></script>
 <script src="kp-draw2.js"></script>
 </body>
 </html>
