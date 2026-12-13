@@ -5,7 +5,7 @@ const translation = {
   sq: {
     title: "Atlasi i popullsisë", dashboard: "Paneli i të dhënave", search: "Gjej komunë ose rajon", placeholder: "P.sh. Prishtinë",
     dataset: "Burimi", year: "Viti", metric: "Treguesi", population: "Popullsia", density: "Dendësia", young: "Mosha 0–14",
-    old: "Mosha 65+", area: "Sipërfaqja", reset: "Krejt Kosova", trend: "Trendi i treguesit", municipalities: "Komunat",
+    old: "Mosha 65+", work: "Mosha 15–64", ageDetails: "Grupmoshat e detajuara", agePrefix: "Mosha", area: "Sipërfaqja", reset: "Krejt Kosova", trend: "Trendi i treguesit", municipalities: "Komunat",
     regions: "Rajonet", hex: "Hex 1 km²", municipality: "Komunë", region: "Rajon", country: "Kosovë", kosovo: "Kosova",
     method: "Burimet dhe metoda", download: "Shkarko të dhënat", loading: "Po ngarkohet harta…", empty: "Nuk u gjet asnjë territor.",
     noGrid: "Rrjeta nuk është e disponueshme për këtë vit.", error: "Të dhënat nuk u ngarkuan. Rifresko faqen për të riprovuar.",
@@ -16,7 +16,7 @@ const translation = {
   en: {
     title: "Population atlas", dashboard: "Data dashboard", search: "Find a municipality or region", placeholder: "e.g. Prishtina",
     dataset: "Dataset", year: "Year", metric: "Indicator", population: "Population", density: "Population density", young: "Age 0–14",
-    old: "Age 65+", area: "Area", reset: "All Kosovo", trend: "Indicator trend", municipalities: "Municipalities",
+    old: "Age 65+", work: "Age 15–64", ageDetails: "Detailed age groups", agePrefix: "Age", area: "Area", reset: "All Kosovo", trend: "Indicator trend", municipalities: "Municipalities",
     regions: "Regions", hex: "Hex 1 km²", municipality: "Municipality", region: "Region", country: "Country", kosovo: "Kosovo",
     method: "Sources and method", download: "Download the data", loading: "Loading the map…", empty: "No matching places.",
     noGrid: "A grid is unavailable for this year.", error: "The data could not be loaded. Refresh the page to retry.",
@@ -25,7 +25,7 @@ const translation = {
     people: "people", perKm: "people/km²", squareKm: "km²", estimate: "Modelled estimate",
   },
 };
-const colors = ["#d7eacf", "#aad7ad", "#6eb69a", "#368b7b", "#126855", "#07453e"];
+const colors = ["#deedfb", "#a9d1f1", "#6fade0", "#3d84c7", "#1e5ca0", "#0b3973"];
 const state = {
   lang: localStorage.getItem("kpo_lang") === "en" ? "en" : "sq",
   dataset: "g2", metric: "density", layer: "municipalities", id: "XK", year: null, revision: 0,
@@ -44,6 +44,11 @@ const series = () => state.stats.series[state.dataset];
 const name = (id) => id === "XK" ? t("kosovo") : state.features.get(id).properties["name_" + state.lang];
 const area = (id) => id === "XK" ? state.countryArea : state.features.get(id).properties.area_km2;
 const group = (id) => id === "XK" ? "national" : id.startsWith("R") ? "regions" : "municipalities";
+function metricName() {
+  if (!state.metric.startsWith("age:")) return t(state.metric);
+  const code = state.metric.slice(4), groups = state.stats.age.groups;
+  return t("agePrefix") + " " + Demography.label(code, groups.indexOf(code), groups);
+}
 const units = () => state.metric === "population" ? t("people") : state.metric === "density" ? t("perKm") : "%";
 const population = (id, y) => {
   const data = series();
@@ -59,13 +64,7 @@ function metricAt(id, y) {
   const data = state.stats.age?.[group(id)];
   const profile = id === "XK" ? data?.[y] : data?.[id]?.[y];
   if (!profile) return null;
-  const combined = profile.m.map((count, index) => count + profile.f[index]);
-  const sum = (values) => values.reduce((a, b) => a + b, 0);
-  const total = sum(combined);
-  if (!total) return null;
-  const cutoff = state.stats.age.groups.findIndex((age) => Number(age) >= (state.metric === "young" ? 15 : 65));
-  if (cutoff < 0) return null;
-  return 100 * sum(state.metric === "young" ? combined.slice(0, cutoff) : combined.slice(cutoff)) / total;
+  return Demography.share(profile, state.stats.age.groups, state.metric);
 }
 const normalize = (value) => value.toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "");
 
@@ -105,7 +104,7 @@ function selectArea(id, zoom = false) {
   if (state.outline) state.outline.remove();
   if (id !== "XK") {
     state.outline = L.geoJSON(state.features.get(id), {
-      interactive: false, style: { color: "#0d3932", weight: 3, fill: false },
+      interactive: false, style: { color: "#153f70", weight: 3, fill: false },
     }).addTo(state.map);
     if (zoom) state.map.fitBounds(state.outline.getBounds(), { padding: [42, 70], maxZoom: 12 });
   } else if (zoom) {
@@ -120,7 +119,7 @@ function drawSelection() {
   $("place").textContent = name(id);
   $("reset").disabled = id === "XK";
   $("value").textContent = fmt(metricAt(id, year), metric === "population" ? 0 : 1);
-  $("value-label").textContent = t(metric) + " · " + units() + " · " + year;
+  $("value-label").textContent = metricName() + " · " + units() + " · " + year;
   $("pop").textContent = fmt(population(id, year));
   $("area").textContent = fmt(area(id), 1) + " " + t("squareKm");
   drawTrend();
@@ -143,10 +142,10 @@ function drawTrend() {
   ctx.beginPath();
   points.forEach(([x, y], index) => index ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
   ctx.lineTo(width - 4, height); ctx.lineTo(4, height); ctx.closePath();
-  ctx.fillStyle = "#c7e1cd"; ctx.fill();
+  ctx.fillStyle = "#c7ddf5"; ctx.fill();
   ctx.beginPath();
   points.forEach(([x, y], index) => index ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
-  ctx.strokeStyle = "#006956"; ctx.lineWidth = 2; ctx.stroke();
+  ctx.strokeStyle = "#205ca1"; ctx.lineWidth = 2; ctx.stroke();
   for (const year of [first, last]) {
     const span = document.createElement("span");
     span.textContent = year;
@@ -164,13 +163,15 @@ function displayText() {
 
 function fillControls() {
   const hasAge = (state.dataset === "g2" && state.stats.age?.years.length);
-  if (!hasAge && ["young", "old"].includes(state.metric)) state.metric = "density";
-  const metrics = ["density", "population", ...(hasAge ? ["young", "old"] : [])];
-  $("metric").replaceChildren(...metrics.map((key) => new Option(t(key), key, false, key === state.metric)));
+  if (!hasAge && Demography.isAge(state.metric)) state.metric = "density";
+  const metrics = ["density", "population", ...(hasAge ? ["young", "work", "old"] : [])];
+  $("metric").replaceChildren(...metrics.map((key) => new Option(t(key), key)));
+  if (hasAge) $("metric").append(Demography.options(state.stats.age.groups, t("ageDetails"), t("agePrefix")));
+  $("metric").value = state.metric;
   const dataset = Object.keys(state.stats.series);
   $("dataset").replaceChildren(...dataset.map((key) =>
     new Option(key === "g2" ? "Global2" : "FuturePop · " + key.toUpperCase(), key, false, key === state.dataset)));
-  const years = series().years.filter((year) => !["young", "old"].includes(state.metric) || state.stats.age.years.includes(year));
+  const years = series().years.filter((year) => !Demography.isAge(state.metric) || state.stats.age.years.includes(year));
   if (!years.includes(state.year)) state.year = years.at(-1);
   $("year").replaceChildren(...years.map((y) => new Option(y, y, false, y === state.year)));
   document.querySelectorAll("[data-layer]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.layer === state.layer)));
@@ -185,7 +186,7 @@ function color(value, stops) {
   return colors[stops.reduce((bin, min, idx) => value >= min ? idx : bin, 0)];
 }
 function renderLegend(stops) {
-  $("legend-title").textContent = t(state.metric) + " · " + units();
+  $("legend-title").textContent = metricName() + " · " + units();
   $("legend-note").textContent = state.layer === "hex" ? t("hexNote") : t("estimate") + " · " + state.year;
   const cells = stops.map((min, i) => {
     const div = document.createElement("div"), strip = document.createElement("i");
@@ -277,7 +278,7 @@ async function drawHex(revision) {
     popup.textContent = fmt(people, 1) + " " + units() + " · 1 km²";
     return polygon.bindPopup(popup);
   });
-  const boundaries = L.geoJSON(state.geo.regions, { interactive: false, renderer: state.renderer, style: { fill: false, color: "#29584b", weight: 1, opacity: .65 } });
+  const boundaries = L.geoJSON(state.geo.regions, { interactive: false, renderer: state.renderer, style: { fill: false, color: "#365474", weight: 1, opacity: .65 } });
   state.layerObject = L.layerGroup([...polygons, boundaries]).addTo(state.map);
   renderLegend(stops);
   $("notice").textContent = "";
@@ -286,7 +287,7 @@ async function drawHex(revision) {
 async function refresh() {
   const revision = ++state.revision;
   try {
-    if (state.layer === "hex" && ["young", "old"].includes(state.metric)) state.metric = "density";
+    if (state.layer === "hex" && Demography.isAge(state.metric)) state.metric = "density";
     fillControls();
     drawSelection();
     state.layerObject?.remove();
@@ -333,7 +334,7 @@ async function start() {
     });
     for (const key of ["dataset", "year", "metric"]) $(key).onchange = () => {
       state[key] = key === "year" ? Number($(key).value) : $(key).value;
-      if (key === "metric" && ["young", "old"].includes(state.metric) && state.layer === "hex") state.layer = "municipalities";
+      if (key === "metric" && Demography.isAge(state.metric) && state.layer === "hex") state.layer = "municipalities";
       refresh();
     };
     $("reset").onclick = () => selectArea("XK", true);

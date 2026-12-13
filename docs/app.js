@@ -5,7 +5,8 @@ const S = { lang: localStorage.getItem("kpo_lang") || "sq", stats: null, catalog
 const $ = (id) => document.getElementById(id);
 const SERIES_ORDER = ["g2", "ssp1", "ssp2", "ssp3", "ssp4", "ssp5"];
 const SERIES_COLORS = { g2: "#111827", ssp1: "#1a9850", ssp2: "#4575b4", ssp3: "#d73027", ssp4: "#984ea3", ssp5: "#f28e2b" };
-const AGE_LABELS = ["0", "1–4", "5–9", "10–14", "15–19", "20–24", "25–29", "30–34", "35–39", "40–44", "45–49", "50–54", "55–59", "60–64", "65–69", "70–74", "75–79", "80–84", "85–89", "90+"];
+const ageGroups = () => S.stats.age?.groups || Demography.defaultGroups;
+const ageLabels = () => ageGroups().map(Demography.label);
 
 /* ------------------------------------------------------------------ i18n & formatting */
 function t(k) { return (I18N[S.lang] && I18N[S.lang][k]) ?? (I18N.en[k] ?? k); }
@@ -94,11 +95,11 @@ function ageIndicators(a) {
 }
 
 /* ------------------------------------------------------------------ colour */
-const VIR = [[68, 1, 84], [72, 40, 120], [62, 74, 137], [49, 104, 142], [38, 130, 142], [31, 158, 137], [53, 183, 121], [109, 205, 89], [180, 222, 44], [253, 231, 37]];
-function viridis(x) {
-  x = Math.min(1, Math.max(0, x)) * (VIR.length - 1);
-  const i = Math.min(VIR.length - 2, Math.floor(x)), f = x - i;
-  return VIR[i].map((c, j) => Math.round(c + (VIR[i + 1][j] - c) * f));
+const BLUES = [[222, 237, 251], [169, 209, 241], [111, 173, 224], [61, 132, 199], [30, 92, 160], [11, 57, 115]];
+function blueRamp(x) {
+  x = Math.min(1, Math.max(0, x)) * (BLUES.length - 1);
+  const i = Math.min(BLUES.length - 2, Math.floor(x)), f = x - i;
+  return BLUES[i].map((c, j) => Math.round(c + (BLUES[i + 1][j] - c) * f));
 }
 const DIV = [[103, 0, 31], [178, 24, 43], [214, 96, 77], [244, 165, 130], [253, 219, 199], [247, 247, 247], [209, 229, 240], [146, 197, 222], [67, 147, 195], [33, 102, 172], [5, 48, 97]];
 function diverging(x) { // x in [-1,1]; negative = red (decline), positive = blue (growth)
@@ -108,7 +109,7 @@ function diverging(x) { // x in [-1,1]; negative = red (decline), positive = blu
 }
 const rgb = (c) => `rgb(${c[0]},${c[1]},${c[2]})`;
 function quantileBreaks(vals, n = 7) {
-  const v = vals.filter((x) => isFinite(x)).sort((a, b) => a - b);
+  const v = vals.filter(Number.isFinite).sort((a, b) => a - b);
   if (!v.length) return [0];
   const br = [];
   for (let i = 1; i < n; i++) br.push(v[Math.floor((i / n) * (v.length - 1))]);
@@ -117,12 +118,12 @@ function quantileBreaks(vals, n = 7) {
 function makeScale(metric, vals) {
   const diverge = metric === "chg" || metric === "chgabs";
   if (diverge) {
-    const m = Math.max(...vals.filter(isFinite).map(Math.abs), 1e-9);
+    const m = Math.max(...vals.filter(Number.isFinite).map(Math.abs), 1e-9);
     return { diverge, max: m, color: (v) => rgb(diverging(v / m)) };
   }
   const br = quantileBreaks(vals);
   const cls = (v) => { let i = 0; while (i < br.length && v > br[i]) i++; return i; };
-  return { diverge, breaks: br, color: (v) => rgb(viridis(cls(v) / Math.max(1, br.length))), min: Math.min(...vals.filter(isFinite)), max: Math.max(...vals.filter(isFinite)) };
+  return { diverge, breaks: br, color: (v) => rgb(blueRamp(cls(v) / Math.max(1, br.length))), min: Math.min(...vals.filter(Number.isFinite)), max: Math.max(...vals.filter(Number.isFinite)) };
 }
 
 /* ------------------------------------------------------------------ data loading */
@@ -131,6 +132,62 @@ async function loadGrid(key, year) {
   const k = `${key}_${year}`;
   if (!S.grids.has(k)) S.grids.set(k, getJSON(`data/grid/${k}.json`));
   return S.grids.get(k);
+}
+// Color table used by WorldPop raster PNGs in the published data package.
+const RASTER_PALETTE = [
+  "44015444025544035745055845065a45085b46095c460b5e460c5f460e61470f62471163471265471466471567471669",
+  "47186a48196b481a6c481c6e481d6f481e70482071482172482273482374472575472676472777472878472a79472b7a",
+  "472c7b462d7c462f7c46307d46317e45327f45347f453580453681443781443982433a83433b83433c84423d84423e85",
+  "4240854141864142864043874044873f45873f47883e48883e49893d4a893d4b893d4c893c4d8a3c4e8a3b508a3b518a",
+  "3a528b3a538b39548b39558b38568b38578c37588c37598c365a8c365b8c355c8c355d8c345e8d345f8d33608d33618d",
+  "32628d32638d31648d31658d31668d30678d30688d2f698d2f6a8d2e6b8e2e6c8e2e6d8e2d6e8e2d6f8e2c708e2c718e",
+  "2c728e2b738e2b748e2a758e2a768e2a778e29788e29798e287a8e287a8e287b8e277c8e277d8e277e8e267f8e26808e",
+  "26818e25828e25838d24848d24858d24868d23878d23888d23898d22898d228a8d228b8d218c8d218d8c218e8c208f8c",
+  "20908c20918c1f928c1f938b1f948b1f958b1f968b1e978a1e988a1e998a1e998a1e9a891e9b891e9c891e9d881e9e88",
+  "1e9f881ea0871fa1871fa2861fa38620a48520a58521a68521a78422a78423a88323a98224aa8225ab8126ac8127ad80",
+  "28ae7f29af7f2ab07e2bb17d2cb17d2eb27c2fb37b30b47a32b57a33b67935b77836b87738b97639b9763bba753dbb74",
+  "3ebc7340bd7242be7144be7045bf6f47c06e49c16d4bc26c4dc26b4fc36951c46853c56755c66657c66559c7645bc862",
+  "5ec96160c96062ca5f64cb5d67cc5c69cc5b6bcd596dce5870ce5672cf5574d05477d05279d1517cd24f7ed24e81d34c",
+  "83d34b86d44988d5478bd5468dd64490d64392d74195d73f97d83e9ad83c9dd93a9fd938a2da37a5da35a7db33aadb32",
+  "addc30afdc2eb2dd2cb5dd2bb7dd29bade27bdde26bfdf24c2df22c5df21c7e01fcae01ecde01dcfe11cd2e11bd4e11a",
+  "d7e219dae218dce218dfe318e1e318e4e318e7e419e9e419ece41aeee51bf1e51cf3e51ef6e61ff8e621fae622fde724",
+].join("");
+const rasterCache = new Map();
+async function loadBlueRaster(path) {
+  if (rasterCache.has(path)) return rasterCache.get(path);
+  const pending = (async () => {
+    const image = new Image();
+    image.src = "data/" + path;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(image, 0, 0);
+    const rgba = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const source = RASTER_PALETTE.match(/.{6}/g).map((key) =>
+      [0, 2, 4].map((offset) => parseInt(key.slice(offset, offset + 2), 16)));
+    const rgbCache = new Map();
+    for (let i = 0; i < rgba.data.length; i += 4) {
+      if (rgba.data[i + 3] === 0) continue;
+      const r = rgba.data[i], g = rgba.data[i + 1], b = rgba.data[i + 2];
+      const key = (r << 16) | (g << 8) | b;
+      if (!rgbCache.has(key)) {
+        let best = Infinity, match = 0;
+        source.forEach(([pr, pg, pb], j) => {
+          const distance = (pr - r) ** 2 + (pg - g) ** 2 + (pb - b) ** 2;
+          if (distance < best) { best = distance; match = j; }
+        });
+        rgbCache.set(key, blueRamp(match / (source.length - 1)));
+      }
+      rgba.data.set(rgbCache.get(key), i);
+    }
+    ctx.putImageData(rgba, 0, 0);
+    return canvas;
+  })();
+  if (rasterCache.size >= 2) rasterCache.delete(rasterCache.keys().next().value);
+  rasterCache.set(path, pending);
+  try { return await pending; } catch (error) { rasterCache.delete(path); throw error; }
 }
 function gridBounds(g) { return [[g.north - g.h * g.dy, g.west], [g.north, g.west + g.w * g.dx]]; }
 function cellAreaKm2(g, row) {
@@ -203,7 +260,7 @@ function initMap() {
   M.map.on("mousemove", onMapHover);
   M.map.on("mouseout", () => ($("mHover").style.display = "none"));
   M.map.on("click", (e) => { if ($("mLayer").value === "grid") onMapHover(e, true); });
-  ["mLayer", "mSeries", "mMetric", "mBase"].forEach((id) => $(id).onchange = (() => mapControls()));
+  ["mLayer", "mSeries", "mMetric", "mBase"].forEach((id) => $(id).onchange = (() => mapControls(id)));
   $("mYear").oninput = (() => renderMap());
   $("mExportPng").onclick = exportMapPNG;
   $("mExportGeo").onclick = exportGeoJSON;
@@ -214,7 +271,12 @@ function mapState() {
   const yrs = mapYears();
   return { layer: $("mLayer").value, series: $("mSeries").value, metric: $("mMetric").value, year: yrs[+$("mYear").value] ?? yrs[yrs.length - 1], base: +$("mBase").value, years: yrs };
 }
-const isAgeMetric = (m) => ["old", "young", "dep", "sexr"].includes(m);
+const isAgeMetric = (m) => Demography.isAge(m) || ["dep", "sexr"].includes(m);
+function metricLabel(metric) {
+  if (!metric.startsWith("age:")) return t("m_" + metric);
+  const group = metric.slice(4), groups = ageGroups();
+  return t("age_prefix") + " " + Demography.label(group, groups.indexOf(group), groups) + " (%)";
+}
 function mapYears() {
   const layer = $("mLayer").value, metric = $("mMetric").value, s = $("mSeries").value;
   if (layer === "r100") return Object.keys(S.stats.img100?.files || {}).map(Number).sort((a, b) => a - b);
@@ -222,18 +284,27 @@ function mapYears() {
   if (layer === "grid") return S.stats.grids?.[s] || [];
   return S.stats.series[s]?.years || [];
 }
-function mapControls() {
-  const layer = $("mLayer").value;
-  const keys = layer === "grid" ? seriesKeys().filter((k) => S.stats.grids?.[k]?.length) : layer === "r100" ? ["g2"] : seriesKeys();
+function mapControls(changed) {
+  const mm = $("mMetric"), previousMetric = mm.value, layerSelect = $("mLayer");
+  mm.querySelector("optgroup")?.remove();
+  if (S.stats.age) mm.append(Demography.options(ageGroups(), t("age_details"), t("age_prefix")));
+  mm.value = previousMetric;
+  if (changed === "mMetric" && isAgeMetric(mm.value) && ["grid", "r100"].includes(layerSelect.value)) layerSelect.value = "muni";
+  const layer = layerSelect.value;
+  if ((isAgeMetric(mm.value) && (!S.stats.age || ["grid", "r100"].includes(layer))) ||
+      (layer === "r100" && mm.value !== "pop")) mm.value = "pop";
+  const age = isAgeMetric(mm.value);
+  const keys = layer === "grid" ? seriesKeys().filter((k) => S.stats.grids?.[k]?.length) : layer === "r100" || age ? ["g2"] : seriesKeys();
   fillSeries($("mSeries"), keys);
-  const mm = $("mMetric");
-  [...mm.options].forEach((o) => {
-    const age = isAgeMetric(o.value);
-    o.disabled = (layer === "r100" && o.value !== "pop") || (layer === "grid" && age) || (age && !S.stats.age);
+  $("mSeries").disabled = age;
+  $("mAgeNotice").hidden = !age;
+  $("mAgeNotice").textContent = age ? t("age_map_source") : "";
+  [...mm.options].forEach((option) => {
+    option.disabled = (isAgeMetric(option.value) && !S.stats.age) ||
+      (layer === "r100" && option.value !== "pop" && !isAgeMetric(option.value));
   });
-  if (mm.selectedOptions[0]?.disabled) mm.value = "pop";
   const yrs = mapYears();
-  const slider = $("mYear"); const prevYear = mapState().year;
+  const slider = $("mYear"); const prevYear = M.year;
   slider.min = 0; slider.max = Math.max(0, yrs.length - 1); slider.step = 1;
   const idx = yrs.indexOf(prevYear); slider.value = idx >= 0 ? idx : yrs.length - 1;
   fillYears($("mBase"), yrs, $("mBase").value || yrs[0]);
@@ -245,8 +316,9 @@ function choroValues(level, st) {
   units(level).forEach((u) => {
     let v = null;
     if (isAgeMetric(st.metric)) {
-      const ind = ageIndicators(ageAt(u.id, st.year));
-      v = ind ? ind[st.metric] : null;
+      const profile = ageAt(u.id, st.year);
+      v = Demography.isAge(st.metric) ? Demography.share(profile, ageGroups(), st.metric)
+        : ageIndicators(profile)?.[st.metric] ?? null;
     } else {
       const p = valueAt(st.series, u.id, st.year);
       if (st.metric === "pop") v = p;
@@ -258,14 +330,17 @@ function choroValues(level, st) {
   return out;
 }
 function metricFmt(metric, v) {
+  if (!Number.isFinite(v)) return "–";
   if (metric === "chg") return fmtPct(v);
   if (metric === "chgabs") return (v > 0 ? "+" : "") + fmt(v);
-  if (["old", "young"].includes(metric)) return fmt(v, 1) + "%";
+  if (Demography.isAge(metric)) return fmt(v, 1) + "%";
   if (["dep", "sexr", "dens"].includes(metric)) return fmt(v, 1);
   return fmt(v);
 }
 async function renderMap() {
   const st = mapState();
+  const revision = M.revision = (M.revision || 0) + 1;
+  M.year = st.year;
   $("mYearLbl").textContent = st.year ?? "–";
   if (M.layer) { M.map.removeLayer(M.layer); M.layer = null; }
   if (M.overlay) { M.map.removeLayer(M.overlay); M.overlay = null; }
@@ -292,6 +367,7 @@ async function renderMap() {
     const g = await loadGrid(st.series, st.year);
     let base = null;
     if (["chg", "chgabs"].includes(st.metric)) base = await loadGrid(st.series, st.base);
+    if (revision !== M.revision) return;
     const disp = gridDisplay(g, st.metric, base);
     M.grid = { g, disp, metric: st.metric };
     const cv = gridCanvas(g, disp.values, disp.color);
@@ -300,7 +376,9 @@ async function renderMap() {
     legendGrid(disp, st);
   } else if (st.layer === "r100") {
     const im = S.stats.img100;
-    M.overlay = L.imageOverlay(`data/${im.files[st.year]}`, im.bounds, { opacity: 0.95, className: "pixelated" }).addTo(M.map);
+    const canvas = await loadBlueRaster(im.files[st.year]);
+    if (revision !== M.revision) return;
+    M.overlay = L.imageOverlay(canvas.toDataURL(), im.bounds, { opacity: 0.95, className: "pixelated" }).addTo(M.map);
     addOutline();
     legendLog(im.vmax, t("people") + " / ~0.01 km²");
   }
@@ -326,7 +404,7 @@ function gridDisplay(g, metric, base) {
   }
   const pos = finite.filter((v) => v > 0).sort((a, b) => a - b);
   const vmax = pos[Math.floor(pos.length * 0.995)] || 1;
-  return { values: out, vmax, color: (v) => (isFinite(v) && v > 0.5 ? viridis(Math.log1p(v) / Math.log1p(vmax)) : null) };
+  return { values: out, vmax, color: (v) => (isFinite(v) && v > 0.5 ? blueRamp(Math.log1p(v) / Math.log1p(vmax)) : null) };
 }
 function gridCanvas(g, values, color) {
   const cv = document.createElement("canvas"); cv.width = g.w; cv.height = g.h;
@@ -349,7 +427,7 @@ function onMapHover(e, force) {
   h.style.display = "block";
 }
 function legendChoro(st) {
-  const sc = M.scale; let html = `<div class="lt">${t("m_" + st.metric)} · ${st.year}</div>`;
+  const sc = M.scale; let html = `<div class="lt">${metricLabel(st.metric)} · ${st.year}</div>`;
   if (sc.diverge) html += divLegend(sc.max, st.metric);
   else {
     const b = [sc.min, ...sc.breaks, sc.max];
@@ -362,13 +440,13 @@ function divLegend(max, metric) {
   return `<div class="bar" style="background:linear-gradient(90deg,${stops.map((s) => rgb(diverging(s))).join(",")})"></div><div class="bl"><span>${metricFmt(metric, -max)}</span><span>0</span><span>${metricFmt(metric, max)}</span></div>`;
 }
 function legendGrid(d, st) {
-  if (d.diverge) $("mLegend").innerHTML = `<div class="lt">${t("m_" + st.metric)} ${st.base}→${st.year}</div>` + divLegend(d.max, st.metric);
+  if (d.diverge) $("mLegend").innerHTML = `<div class="lt">${metricLabel(st.metric)} ${st.base}→${st.year}</div>` + divLegend(d.max, st.metric);
   else legendLog(d.vmax, st.metric === "dens" ? t("people_km2") : t("people") + " / " + t("cell").toLowerCase());
 }
 function legendLog(vmax, unit) {
   const stops = [0, 0.25, 0.5, 0.75, 1];
   const lab = (x) => fmt(Math.expm1(x * Math.log1p(vmax)));
-  $("mLegend").innerHTML = `<div class="lt">${unit}</div><div class="bar" style="background:linear-gradient(90deg,${stops.map((s) => rgb(viridis(s))).join(",")})"></div><div class="bl"><span>1</span><span>${lab(0.5)}</span><span>${lab(1)}+</span></div>`;
+  $("mLegend").innerHTML = `<div class="lt">${unit}</div><div class="bar" style="background:linear-gradient(90deg,${stops.map((s) => rgb(blueRamp(s))).join(",")})"></div><div class="bl"><span>1</span><span>${lab(0.5)}</span><span>${lab(1)}+</span></div>`;
 }
 function sparkSVG(vals, years, color = "#4575b4") {
   const w = 220, h = 50, mn = Math.min(...vals), mx = Math.max(...vals), rg = mx - mn || 1;
@@ -380,13 +458,15 @@ function unitPopup(id, st) {
   const s = S.stats.series[st.series] ? st.series : "g2";
   const vals = seriesValues(s, id), years = S.stats.series[s].years;
   const p = valueAt(s, id, st.year) ?? vals[vals.length - 1];
-  const ind = ageIndicators(ageAt(id, nearestAgeYear(st.year)));
+  const ageYear = S.stats.age?.years.includes(st.year) ? st.year : null;
+  const ind = ageYear === null ? null : ageIndicators(ageAt(id, ageYear));
   let html = `<div class="pop"><h3>${uname(u)}</h3><table>
    <tr><td>${t("population")} ${st.year}</td><td><b>${fmt(p)}</b></td></tr>
    <tr><td>${t("area")}</td><td>${fmt(u.area_km2, 1)}</td></tr>
    <tr><td>${t("density")}</td><td>${fmt(p / u.area_km2, 1)} ${t("people_km2")}</td></tr>
    <tr><td>${t("change_pct")} ${years[0]}→${years[years.length - 1]}</td><td>${fmtPct(100 * (vals[vals.length - 1] / vals[0] - 1))}</td></tr>`;
-  if (ind) html += `<tr><td>${t("y0_14")} / ${t("y65")}</td><td>${fmt(ind.young, 1)} / ${fmt(ind.old, 1)}</td></tr>`;
+  if (isAgeMetric(st.metric)) html += `<tr><td>${metricLabel(st.metric)} · ${st.year}</td><td><b>${metricFmt(st.metric, choroValues(levelOf(id), st)[id])}</b></td></tr>`;
+  if (ind) html += `<tr><td>${t("y0_14")} / ${t("y65")} · ${ageYear}</td><td>${fmt(ind.young, 1)}% / ${fmt(ind.old, 1)}%</td></tr>`;
   html += `</table><div class="ps">${seriesLabel(s)}</div>${sparkSVG(vals, years, SERIES_COLORS[s])}</div>`;
   return html;
 }
@@ -443,7 +523,7 @@ async function exportMapPNG() {
     drawGeo(S.geo.muni, () => "#f2f2f2", null, 0);
     let img, b;
     if (st.layer === "grid" && M.grid) { img = gridCanvas(M.grid.g, M.grid.disp.values, M.grid.disp.color); b = gridBounds(M.grid.g); }
-    else { img = await new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.src = `data/${S.stats.img100.files[st.year]}`; }); b = S.stats.img100.bounds; }
+    else { img = await loadBlueRaster(S.stats.img100.files[st.year]); b = S.stats.img100.bounds; }
     const [x0, y0] = P(b[0][1], b[1][0]), [x1, y1] = P(b[1][1], b[0][0]);
     x.imageSmoothingEnabled = false; x.drawImage(img, x0, y0, x1 - x0, y1 - y0);
   }
@@ -459,7 +539,7 @@ async function exportMapPNG() {
   }
   x.textAlign = "left"; x.fillStyle = "#111";
   x.font = `600 ${30 * s}px system-ui, sans-serif`;
-  const titleMetric = st.layer === "r100" ? t("m_pop") + " 100 m" : t("m_" + st.metric);
+  const titleMetric = st.layer === "r100" ? t("m_pop") + " 100 m" : metricLabel(st.metric);
   x.fillText(`${t("kosovo")} · ${titleMetric}`, 30 * s, 50 * s);
   x.font = `${18 * s}px system-ui, sans-serif`; x.fillStyle = "#444";
   const sub = st.layer === "r100" ? "WorldPop Global2" : seriesLabel(st.series);
@@ -538,12 +618,12 @@ function drawFrame() {
   const P = (lo, la) => [ox + (lo - west) * k * sc, oy + (north - la) * sc];
   const path = (f) => { const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates; x.beginPath(); polys.forEach((p) => p.forEach((r) => r.forEach(([lo, la], i) => { const [a, b] = P(lo, la); i ? x.lineTo(a, b) : x.moveTo(a, b); }))); };
   if ($("aMode").value === "grid") {
-    const img = gridCanvas(g, g.values.map((v) => (v < 0 ? NaN : v)), (v) => (isFinite(v) && v > 0.5 ? viridis(Math.log1p(v) / Math.log1p(F.vmax)) : null));
+    const img = gridCanvas(g, g.values.map((v) => (v < 0 ? NaN : v)), (v) => (isFinite(v) && v > 0.5 ? blueRamp(Math.log1p(v) / Math.log1p(F.vmax)) : null));
     S.geo.muni.features.forEach((f) => { path(f); x.fillStyle = "#f1f1f1"; x.fill("evenodd"); });
     const b = gridBounds(g), [x0, y0] = P(b[0][1], b[1][0]), [x1, y1] = P(b[1][1], b[0][0]);
     x.imageSmoothingEnabled = false; x.drawImage(img, x0, y0, x1 - x0, y1 - y0);
     S.geo.muni.features.forEach((f) => { path(f); x.strokeStyle = "rgba(30,30,30,.55)"; x.lineWidth = 0.7; x.stroke(); });
-    const gr = x.createLinearGradient(40, 0, W - 40, 0); [0, .25, .5, .75, 1].forEach((s) => gr.addColorStop(s, rgb(viridis(s))));
+    const gr = x.createLinearGradient(40, 0, W - 40, 0); [0, .25, .5, .75, 1].forEach((s) => gr.addColorStop(s, rgb(blueRamp(s))));
     x.fillStyle = gr; x.fillRect(40, H - 62, W - 80, 14); x.fillStyle = "#333"; x.font = "15px system-ui";
     x.fillText(`1  →  ${fmt(F.vmax)}+ ${t("people")} / km² (log)`, 40, H - 28);
   } else {
@@ -630,7 +710,7 @@ function chartPyr() {
   if (!a) return;
   const tot = (q) => q.m.reduce((s, v) => s + v, 0) + q.f.reduce((s, v) => s + v, 0);
   const pct = (q, s) => q[s].map((v) => (100 * v) / tot(q));
-  const lab = [...AGE_LABELS].reverse(), rv = (arr) => [...arr].reverse();
+  const lab = ageLabels().reverse(), rv = (arr) => [...arr].reverse();
   const ds = [
     { label: `${t("male")} ${y}`, data: rv(pct(a, "m")).map((v) => -v), backgroundColor: "#4575b4" },
     { label: `${t("female")} ${y}`, data: rv(pct(a, "f")), backgroundColor: "#d6604d" },
@@ -640,7 +720,7 @@ function chartPyr() {
   chart("chPyr", { type: "bar", data: { labels: lab, datasets: ds }, options: { indexAxis: "y", datasets: { bar: { grouped: false, barPercentage: 0.95, categoryPercentage: 1 } },
     scales: { x: { ticks: { callback: (v) => fmt(Math.abs(v), 1) + "%" } }, y: { ticks: { autoSkip: false } } },
     plugins: { title: { display: true, text: `${uname(unitById(id))} · ${y}${b ? " vs " + y2 : ""}` }, tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${fmt(Math.abs(c.parsed.x), 2)}%` } }, legend: { position: "bottom" } } } });
-  CSV.pyr = () => [["age", `male_${y}`, `female_${y}`, ...(b ? [`male_${y2}`, `female_${y2}`] : [])], ...AGE_LABELS.map((l, i) => [l, a.m[i], a.f[i], ...(b ? [b.m[i], b.f[i]] : [])])];
+  CSV.pyr = () => [["age", `male_${y}`, `female_${y}`, ...(b ? [`male_${y2}`, `female_${y2}`] : [])], ...ageLabels().map((l, i) => [l, a.m[i], a.f[i], ...(b ? [b.m[i], b.f[i]] : [])])];
 }
 function chartAging() {
   if (!S.stats.age) return;

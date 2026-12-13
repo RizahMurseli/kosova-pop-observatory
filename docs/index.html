@@ -69,12 +69,14 @@
         <option value="chgabs" data-i18n="m_chgabs">Ndryshimi absolut</option>
         <option value="old" data-i18n="m_old">Mosha 65+ (%)</option>
         <option value="young" data-i18n="m_young">Mosha 0–14 (%)</option>
+        <option value="work" data-i18n="m_work">Mosha 15–64 (%)</option>
         <option value="dep" data-i18n="m_dep">Raporti i varësisë</option>
         <option value="sexr" data-i18n="m_sexr">Meshkuj për 100 femra</option>
       </select></label>
     <label class="grow"><span><span data-i18n="year">Viti</span>: <b id="mYearLbl"></b></span><input type="range" id="mYear"></label>
     <label id="mBaseWrap"><span data-i18n="base_year">Viti bazë</span><select id="mBase"></select></label>
   </div>
+  <p class="note" id="mAgeNotice" hidden></p>
   <div class="mapwrap"><div id="leaf"></div><div class="legend" id="mLegend"></div><div class="hover" id="mHover"></div></div>
   <div class="actions row">
     <button class="btn" id="mExportPng" data-i18n="exp_png_map">Eksporto hartën (PNG)</button>
@@ -216,6 +218,7 @@
 <script src="vendor/leaflet.js"></script>
 <script src="vendor/chart.umd.min.js"></script>
 <script src="i18n.js"></script>
+<script src="demography.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
