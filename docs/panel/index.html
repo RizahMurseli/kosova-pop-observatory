@@ -7,7 +7,7 @@
 <meta name="description" content="Panel analitik për popullsinë e Kosovës: tregues demografikë, DEGURBA, skenarët SSP, klasifikime standarde dhe përdorimi sipas sektorëve.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23244a8f'/%3E%3Cpath d='M8 22V15h4v7zm6 0V10h4v12zm6 0V7h4v15z' fill='white'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="tokens.css">
-<link rel="stylesheet" href="kp.css?v=map2">
+<link rel="stylesheet" href="kp.css?v=panel3">
 </head>
 <body>
 <div id="dash-root">
@@ -21,7 +21,8 @@
 </header>
 
 <nav class='kp-tabs' id='skedat' role='tablist' aria-label='Seksionet e panelit'>
-  <button class='kp-tab' role='tab' data-tab='permbledhje' aria-selected='true'>Përmbledhje</button>
+  <button class='kp-tab' role='tab' data-tab='ballina' aria-selected='true'>Ballina</button>
+  <button class='kp-tab' role='tab' data-tab='permbledhje' aria-selected='false'>Përmbledhje</button>
   <button class='kp-tab' role='tab' data-tab='territori' aria-selected='false'>Harta &amp; territori</button>
   <button class='kp-tab' role='tab' data-tab='krahaso' aria-selected='false'>Krahaso</button>
   <button class='kp-tab' role='tab' data-tab='mosha' aria-selected='false'>Mosha &amp; gjinia</button>
@@ -31,8 +32,52 @@
   <button class='kp-tab' role='tab' data-tab='cilesia' aria-selected='false'>Cilësia &amp; metodologjia</button>
 </nav>
 
+<section class='kp-sec kp-editorial' id='ballina' role='tabpanel'>
+  <div class='kp-ed-mast'>
+    <p>Observatori i Popullsisë së Kosovës</p>
+    <span>WorldPop · FuturePop · ASK</span>
+  </div>
+  <div class='kp-ed-intro'>
+    <div>
+      <h2>Ku jetojmë sot,<br>si ndryshojmë deri më 2100?</h2>
+      <p>Një vështrim mbi shpërndarjen e popullsisë, plakjen dhe pesë projeksionet për Kosovën.</p>
+    </div>
+    <div class='kp-ed-lead'>
+      <strong data-draw='val' data-fmt='int' data-source='indicators' data-field='popullsia' data-where='id=XK&amp;viti=2025'>—</strong>
+      <span>banorë, vlerësimi WorldPop për 2025</span>
+    </div>
+  </div>
+  <div class='kp-ed-grid'>
+    <article>
+      <h3>Si shpërndahet popullsia?</h3>
+      <p>Dendësia sipas komunës në 2025. Zgjidh një komunë për të parë shifrën.</p>
+      <div class='kp-map' data-draw='map' data-metric='dendesia' data-year='2025' data-source='indicators geo' role='group' aria-label='Dendësia sipas komunës në 2025'></div>
+      <a href='#territori'>Hap treguesit e hartës →</a>
+    </article>
+    <article>
+      <h3>Pesë trajektore deri më 2100</h3>
+      <p>Global2 mbulon vitet 2015–2030. FuturePop paraqet pesë skenarë nga 2030.</p>
+      <div class='kp-chart' data-draw='scenline' data-unit='XK' data-source='scenarios' role='img' aria-label='Pesë skenarët e popullsisë deri më 2100'></div>
+      <p class='kp-ed-range'><b data-draw='val' data-fmt='short' data-source='nat_range' data-field='min_2100' data-row='0'>—</b> – <b data-draw='val' data-fmt='short' data-source='nat_range' data-field='max_2100' data-row='0'>—</b><br>banorë në vitin 2100 sipas skenarëve</p>
+      <a href='#skenaret'>Krahaso skenarët →</a>
+    </article>
+  </div>
+  <div class='kp-ed-facts'>
+    <article>
+      <h3>Popullsia po plaket</h3>
+      <p>Pjesa e banorëve 65+ rritet nga <b data-draw='val' data-fmt='f1' data-source='indicators' data-field='p65_pct' data-where='id=XK&amp;viti=2015'>—</b>% në 2015 në <b data-draw='val' data-fmt='f1' data-source='indicators' data-field='p65_pct' data-where='id=XK&amp;viti=2025'>—</b>% në 2025, sipas vlerësimeve WorldPop.</p>
+      <a href='#mosha'>Shih piramidën e moshës →</a>
+    </article>
+    <article>
+      <h3>Sa numëroi censusi?</h3>
+      <p>ASK regjistroi <b data-draw='val' data-fmt='int' data-source='quality' data-field='vlera_b' data-row='0'>—</b> banorë në 2024. Vlerësimi WorldPop për të njëjtin vit doli <b data-draw='val' data-fmt='pct' data-source='quality' data-field='diferenca_pct' data-row='0'>—</b> kundrejt censusit.</p>
+      <a href='#cilesia'>Shih krahasimin dhe burimet →</a>
+    </article>
+  </div>
+</section>
+
 <!-- ============ 1. PËRMBLEDHJE ============ -->
-<section class='kp-sec' id='permbledhje' role='tabpanel'>
+<section class='kp-sec' id='permbledhje' role='tabpanel' hidden>
   <div class='kp-kpis'>
     <div class='kp-card kp-kpi' id='kpi-pop' data-embeddable>
       <p class='kp-kpi-l'>Popullsia · 2025</p>
@@ -452,8 +497,8 @@
 </div>
 <script src="../vendor/d3.v7.min.js"></script>
 <script src="dash-shim.js"></script>
-<script src="kp-core.js"></script>
-<script src="kp-draw1.js?v=map2"></script>
+<script src="kp-core.js?v=panel3"></script>
+<script src="kp-draw1.js?v=panel3"></script>
 <script src="kp-draw2.js"></script>
 </body>
 </html>

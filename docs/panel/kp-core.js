@@ -282,16 +282,46 @@
   KP.openTab = (id, link) => {
     if (!secs().some((s) => s.id === id)) return;
     secs().forEach((s) => { s.hidden = s.id !== id; });
-    tabs.forEach((t) => t.setAttribute('aria-selected', t.getAttribute('data-tab') === id ? 'true' : 'false'));
+    tabs.forEach((tab) => {
+      const selected = tab.dataset.tab === id;
+      tab.setAttribute('aria-selected', String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+    });
     if (link !== false) dash.setLink(id);
   };
-  tabs.forEach((t) => t.addEventListener('click', () => KP.openTab(t.getAttribute('data-tab'))));
-  const h = (location.hash || '').slice(1);
-  if (h) {
-    const sec = document.getElementById(h);
-    if (sec && sec.classList.contains('kp-sec')) KP.openTab(h, false);
-    else if (sec) { const p = sec.closest('.kp-sec'); if (p) KP.openTab(p.id, false); }
+  tabs.forEach((tab, index) => {
+    const id = tab.dataset.tab;
+    tab.id = `tab-${id}`;
+    tab.setAttribute('aria-controls', id);
+    document.getElementById(id).setAttribute('aria-labelledby', tab.id);
+    tab.addEventListener('click', () => KP.openTab(id));
+    tab.addEventListener('keydown', (event) => {
+      const positions = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: tabs.length - 1 };
+      if (!Object.hasOwn(positions, event.key)) return;
+      event.preventDefault();
+      const next = tabs[(positions[event.key] + tabs.length) % tabs.length];
+      KP.openTab(next.dataset.tab);
+      next.focus();
+    });
+  });
+
+  function openFromHash() {
+    const target = document.getElementById(location.hash.slice(1));
+    const section = target?.closest('.kp-sec');
+    if (section || !location.hash) KP.openTab(section?.id || 'ballina', false);
   }
+
+  openFromHash();
+  window.addEventListener('hashchange', openFromHash);
+  document.querySelector('.kp-editorial').addEventListener('click', (event) => {
+    const anchor = event.target.closest('a[href^="#"]');
+    if (!anchor || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const id = anchor.hash.slice(1);
+    KP.openTab(id);
+    document.getElementById(`tab-${id}`).focus();
+    document.getElementById('skedat').scrollIntoView({ block: 'start' });
+  });
 
   // ---- print: every tab on its own page ----
   let before = null;

@@ -35,16 +35,18 @@
     const rows = KP.rows('indicators'), rawGeo = KP.rows('geo') || dash.data('geo').data;
     if (!rows || !rawGeo?.features) { KP.dash(el); return; }
     const geo = forD3(rawGeo);
-    const st = KP.state, M = KP.METRICS[st.metric];
-    const vals = new Map(rows.filter((d) => d.nivel === 'komunë' && +d.viti === st.year).map((d) => [d.id, d]));
-    const nat = rows.find((d) => d.id === 'XK' && +d.viti === st.year);
+    const metric = el.dataset.metric || KP.state.metric;
+    const year = Number(el.dataset.year || KP.state.year);
+    const M = KP.METRICS[metric];
+    const vals = new Map(rows.filter((d) => d.nivel === 'komunë' && +d.viti === year).map((d) => [d.id, d]));
+    const nat = rows.find((d) => d.id === 'XK' && +d.viti === year);
     el.replaceChildren();
     const W = Math.max(280, el.clientWidth), H = Math.round(Math.min(620, W * 1.0));
     const proj = d3.geoMercator().fitExtent([[8, 8], [W - 8, H - 8]], geo);
     const path = d3.geoPath(proj);
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'group')
-      .attr('aria-label', `${M.l} sipas komunës, ${st.year}`);
-    const vs = [...vals.values()].map((d) => d[st.metric]).filter(Number.isFinite);
+      .attr('aria-label', `${M.l} sipas komunës, ${year}`);
+    const vs = [...vals.values()].map((d) => d[metric]).filter(Number.isFinite);
     let color, lo = d3.min(vs), hi = d3.max(vs), ramp;
     if (M.div) {
       const m = Math.max(Math.abs(lo), Math.abs(hi)) || 1;
@@ -61,13 +63,13 @@
     function describe(f) {
       const r = vals.get(f.properties.id);
       return [{ text: f.properties.emri }, { text: r?.rajoni ? `Rajoni ${r.rajoni}` : '' },
-        { text: `${M.l}: ${KP.fmt(M.f, r?.[st.metric])}` },
-        { text: `Kosova: ${KP.fmt(M.f, nat?.[st.metric])}` },
+        { text: `${M.l}: ${KP.fmt(M.f, r?.[metric])}` },
+        { text: `Kosova: ${KP.fmt(M.f, nat?.[metric])}` },
         { text: `Popullsia: ${KP.fmt('int', r?.popullsia)}` }];
     }
     svg.append('g').selectAll('path').data(geo.features).join('path').attr('d', path)
       .attr('fill', (f) => {
-        const value = vals.get(f.properties.id)?.[st.metric];
+        const value = vals.get(f.properties.id)?.[metric];
         return Number.isFinite(value) ? color(value) : 'var(--cds-chart-muted)';
       })
       .attr('tabindex', 0).attr('role', 'button').attr('aria-label', (f) => f.properties.emri)
@@ -89,7 +91,7 @@
     const a = document.createElement('span'); a.textContent = KP.fmt(M.f, lo);
     const i = document.createElement('i'); i.style.background = `linear-gradient(90deg,${ramp.join(',')})`;
     const b = document.createElement('span'); b.textContent = KP.fmt(M.f, hi);
-    const n = document.createElement('span'); n.textContent = `${M.l} · ${st.year}${M.log ? ' · shkallë logaritmike' : ''}`;
+    const n = document.createElement('span'); n.textContent = `${M.l} · ${year}${M.log ? ' · shkallë logaritmike' : ''}`;
     lg.append(a, i, b, n); el.appendChild(lg);
     const showDetail = mapDetail(el, 'Zgjidhni një komunë për të parë vlerën.');
     KP.unskel(el);
