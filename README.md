@@ -18,6 +18,8 @@ Uebsajt i hapur që mbledh të gjitha të dhënat e popullsisë së **WorldPop**
 
 ## Funksionet e uebsajtit
 
+- **Paneli analitik** (`/panel/`) – tregues demografikë, krahasim i komunave, klasifikim urban/rural, skenarë SSP dhe krahasim me Censusin 2024.
+
 - **Harta** – komunat, rajonet, rrjetë 1 km ose raster 100 m; popullsia, dendësia, ndryshimi %, mosha 65+, 0–14, raporti i varësisë, raporti gjinor. Eksport në PNG (deri në 3600 px, për printim), GeoJSON dhe CSV.
 - **Animacion** – 2015→2030 dhe 2030→2100 për çdo skenar. Regjistrimi bëhet si video (WebM), dhe ka edhe GIF të gatshme.
 - **Grafikë** – trendet, renditja, piramida e moshës, plakja e popullsisë, sipërfaqja e banuar. Çdo grafik shkarkohet në PNG dhe CSV.
@@ -55,6 +57,8 @@ Kufijtë: geoBoundaries (CC BY 4.0). Kodi: MIT.
 ---
 
 ## English
+
+The [analytic panel](https://rizahmurseli.github.io/kosova-pop-observatory/panel/) presents demographic indicators, municipality comparisons, urban/rural classification, SSP scenarios, and comparisons with the 2024 census. The panel interface is in Albanian.
 
 An open website that gathers all **WorldPop** and **FuturePop** population data for Kosovo and **updates itself** whenever WorldPop publishes a new release. A GitHub Action runs every Monday. It checks the WorldPop API for newer Global2, age/sex and FuturePop releases. When it finds one, it clips the data to Kosovo and computes statistics for the 38 municipalities and 7 regions. Then it renders maps and animations, publishes a data release and redeploys GitHub Pages. The site is bilingual (Albanian/English) and offers maps, animations, charts, tables, scenario analysis, and PNG/CSV/GeoJSON/GeoTIFF/WebM exports.
 

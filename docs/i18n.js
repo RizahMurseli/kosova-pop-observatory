@@ -2,6 +2,7 @@ window.I18N = {
 sq: {
   title: "Popullsia e Kosovës", subtitle: "WorldPop · FuturePop · 2015–2100 · 38 komuna · 7 rajone",
   t_atlas: "Atlasi interaktiv",
+  t_panel: "Paneli analitik",
   m_work: "Mosha 15–64 (%)", age_details: "Grupmoshat e detajuara", age_prefix: "Mosha", age_map_source: "Burimi i grupmoshave: WorldPop Global2 Age/Sex, 2015–2030.",
   t_overview: "Përmbledhje", t_map: "Harta", t_anim: "Animacion", t_charts: "Grafikë", t_tables: "Tabela",
   t_analysis: "Analiza", t_downloads: "Shkarko", t_about: "Rreth",
@@ -64,6 +65,7 @@ sq: {
 en: {
   title: "Kosovo Population Observatory", subtitle: "WorldPop · FuturePop · 2015–2100 · 38 municipalities · 7 regions",
   t_atlas: "Interactive atlas",
+  t_panel: "Analytic panel",
   m_work: "Age 15–64 (%)", age_details: "Detailed age groups", age_prefix: "Age", age_map_source: "Age data source: WorldPop Global2 Age/Sex, 2015–2030.",
   t_overview: "Overview", t_map: "Map", t_anim: "Animation", t_charts: "Charts", t_tables: "Tables",
   t_analysis: "Analysis", t_downloads: "Download", t_about: "About",

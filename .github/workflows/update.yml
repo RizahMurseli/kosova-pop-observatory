@@ -47,13 +47,11 @@ jobs:
           df -h /
 
       - uses: actions/setup-python@v5
-        if: inputs.site_only != true
         with:
           python-version: "3.12"
           cache: pip
 
       - run: pip install -r requirements.txt
-        if: inputs.site_only != true
 
       - name: Is there a previous data release?
         id: prev
@@ -77,6 +75,21 @@ jobs:
           fi
           python -u pipeline/build.py $ARGS
 
+      - name: Reuse latest data release
+        if: steps.build.outputs.changed != 'true'
+        run: |
+          TAG="${{ steps.prev.outputs.tag }}"
+          if [ -z "$TAG" ]; then
+            echo "::error::No data release is available for a site-only deployment."
+            exit 1
+          fi
+          gh release download "$TAG" -p site_data.tar.gz -D /tmp
+          tar xzf /tmp/site_data.tar.gz
+
+      - name: Build analytic panel data
+        if: inputs.population_only != true
+        run: python -u pipeline/panel.py site_data site_data/panel
+
       - name: Publish new data release
         if: steps.build.outputs.changed == 'true'
         run: |
@@ -91,17 +104,6 @@ jobs:
           git add data/manifest.json
           git commit -m "data: $TAG [skip ci]" || true
           git push || true
-
-      - name: Reuse latest data release
-        if: steps.build.outputs.changed != 'true'
-        run: |
-          TAG="${{ steps.prev.outputs.tag }}"
-          if [ -z "$TAG" ]; then
-            echo "::error::No data release is available for a site-only deployment."
-            exit 1
-          fi
-          gh release download "$TAG" -p site_data.tar.gz -D /tmp
-          tar xzf /tmp/site_data.tar.gz
 
       - name: Assemble site
         run: |

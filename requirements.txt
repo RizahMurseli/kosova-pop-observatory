@@ -7,3 +7,4 @@ requests>=2.31
 matplotlib>=3.8
 imageio>=2.33
 pillow>=10.0
+scipy>=1.11
